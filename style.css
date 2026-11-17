@@ -1,0 +1,107 @@
+:root {
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #1c2333;
+  --muted: #5d6679;
+  --line: #e2e6ef;
+  --primary: #2f6fed;
+  --primary-soft: #e8efff;
+  --good: #1f9d55;
+  --good-soft: #e3f6ea;
+  --bad: #d64545;
+  --bad-soft: #fde8e8;
+  --radius: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11151d;
+    --card: #1a202b;
+    --text: #e8ecf3;
+    --muted: #9aa4b6;
+    --line: #2b3342;
+    --primary: #6b9bff;
+    --primary-soft: #1f2b45;
+    --good: #4cc982;
+    --good-soft: #17301f;
+    --bad: #ff7a7a;
+    --bad-soft: #3a1c1c;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--line);
+}
+.brand { background: none; border: 0; font-weight: 700; font-size: 1.05rem; padding: 0; }
+.stats { display: flex; gap: 14px; color: var(--muted); }
+.stats b { color: var(--text); }
+
+main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 24px 0 12px; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+
+.progress { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--primary); border-radius: 99px; transition: width .3s; }
+
+.units { display: grid; gap: 12px; }
+.unit {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px;
+}
+.unit:not(:disabled):hover { border-color: var(--primary); }
+.unit:disabled { opacity: .5; cursor: not-allowed; }
+.unit .ico { font-size: 1.8rem; width: 44px; text-align: center; flex: none; }
+.unit .meta { flex: 1; min-width: 0; }
+.unit .t { font-weight: 650; }
+.unit .d { color: var(--muted); font-size: .9rem; }
+.badge { font-size: .8rem; padding: 3px 10px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); white-space: nowrap; }
+.badge.ok { background: var(--good-soft); color: var(--good); }
+
+.note { background: var(--primary-soft); border-radius: var(--radius); padding: 12px 16px; margin: 0 0 16px; }
+
+.flash {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  min-height: 240px; padding: 28px 20px; text-align: center;
+  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+}
+.flash .en { font-size: 2.2rem; font-weight: 700; }
+.flash .say { color: var(--muted); }
+.flash .id { font-size: 1.25rem; color: var(--primary); font-weight: 600; }
+.flash .ex { color: var(--muted); font-style: italic; }
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+.btn {
+  border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 18px; font-weight: 600;
+}
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.wide { width: 100%; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.speak { border: 0; background: var(--primary-soft); border-radius: 99px; width: 48px; height: 48px; font-size: 1.3rem; align-self: center; }
+
+.q { font-size: 1.4rem; font-weight: 700; margin: 8px 0 4px; }
+.hint { color: var(--muted); margin-bottom: 16px; }
+.opts { display: grid; gap: 10px; }
+.opt {
+  text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; font-weight: 550;
+}
+.opt:not(:disabled):hover { border-color: var(--primary); }
+.opt.correct { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.feedback { margin: 14px 0; padding: 12px 16px; border-radius: 12px; font-weight: 600; }
+.feedback.good { background: var(--good-soft); color: var(--good); }
+.feedback.bad { background: var(--bad-soft); color: var(--bad); }
+
+.result { text-align: center; padding-top: 24px; }
+.result .big { font-size: 3.5rem; }
+.result .score { font-size: 2rem; font-weight: 800; }
+.counter { color: var(--muted); font-size: .9rem; margin: 8px 0; }
