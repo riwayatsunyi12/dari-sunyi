@@ -1,4 +1,6 @@
-# Lancar English
+# Dari Sunyi
+
+*Dari diam jadi fasih.* Dibuat oleh **mhmdfbyanto**.
 
 Aplikasi belajar bahasa Inggris **dari nol untuk orang dewasa**, dengan penjelasan dalam bahasa Indonesia.
 

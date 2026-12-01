@@ -1,7 +1,7 @@
 {
-  "name": "Lancar English",
-  "short_name": "Lancar",
-  "description": "Belajar bahasa Inggris dari nol: grammar, pelafalan, bicara, kosakata",
+  "name": "Dari Sunyi",
+  "short_name": "Dari Sunyi",
+  "description": "Dari diam jadi fasih: belajar bahasa Inggris dari nol",
   "lang": "id",
   "start_url": "./",
   "display": "standalone",

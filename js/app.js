@@ -1,4 +1,4 @@
-/* Tampilan & alur aplikasi Lancar English. */
+/* Tampilan & alur aplikasi Dari Sunyi. */
 {
   const L = window.L, G = window.GRAMMAR, P = window.PRON, D = window.DIALOGS, AIS = window.AI_SCENARIOS;
   const esc = L.esc;
@@ -113,7 +113,7 @@
         </section>
       </div>
       <footer class="foot">
-        <span class="muted">${L.cap.cloud ? "Progres tersinkron dengan akun Claude kamu." : "Progres tersimpan di browser ini."} Total ${L.state.xp} XP.</span>
+        <span class="muted"><b>Dari Sunyi</b> — dari diam jadi fasih. Oleh mhmdfbyanto.<br>${L.cap.cloud ? "Progres tersinkron dengan akun Claude kamu." : "Progres tersimpan di browser ini."} Total ${L.state.xp} XP.</span>
         <button class="link" id="resetBtn">Atur ulang progres</button>
       </footer>`, { live: true, rerender: home });
     on("[data-lesson]", (e, el) => lesson(el.dataset.lesson));
