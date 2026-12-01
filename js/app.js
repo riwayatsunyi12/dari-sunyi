@@ -26,6 +26,65 @@
     book: svg('<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/>')
   };
 
+  // ---------- Tema ----------
+  const ACCENTS = {
+    blue: { name: "Biru", brand: ["#2340e6", "#8195ff"], field: ["#2340e6", "#161c3c"], soft: ["#e8ecff", "#1b2241"], fm: ["#c4cdff", "#a9b3e6"] },
+    green: { name: "Hijau", brand: ["#0f7a55", "#4fd19c"], field: ["#0f6b4b", "#0f2a20"], soft: ["#e2f5ec", "#12291f"], fm: ["#bfe8d6", "#9fd4bd"] },
+    purple: { name: "Ungu", brand: ["#6d3fd8", "#b59bff"], field: ["#5b2fc4", "#221838"], soft: ["#efe8ff", "#251c3d"], fm: ["#d8cbff", "#c0b2e6"] },
+    orange: { name: "Oranye", brand: ["#c2410c", "#ff9a66"], field: ["#c2410c", "#2e1a10"], soft: ["#fff0e6", "#2e1d14"], fm: ["#ffd5bd", "#e6b9a0"] },
+    mono: { name: "Monokrom", brand: ["#14161b", "#eceef3"], field: ["#14161b", "#000000"], soft: ["#eceef3", "#20242c"], fm: ["#b9bec9", "#9ba2b1"] }
+  };
+  function applyTheme() {
+    const root = document.documentElement, mode = L.state.theme || "auto", a = ACCENTS[L.state.accent] || ACCENTS.blue;
+    if (mode === "auto") { if (root.dataset.userTheme) { delete root.dataset.theme; delete root.dataset.userTheme; } }
+    else { root.dataset.theme = mode; root.dataset.userTheme = "1"; }
+    const ld = (pair) => `light-dark(${pair[0]}, ${pair[1]})`;
+    root.style.setProperty("--brand", ld(a.brand));
+    root.style.setProperty("--field", ld(a.field));
+    root.style.setProperty("--brand-soft", ld(a.soft));
+    root.style.setProperty("--field-muted", ld(a.fm));
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = a.field[0];
+  }
+  applyTheme();
+  L.on("synced", () => { applyTheme(); if (L.state.pinHash && !unlocked) lockScreen(route); });
+
+  // ---------- Kunci PIN ----------
+  async function hashPin(pin) {
+    const txt = "dari-sunyi:" + pin;
+    try { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)); return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join(""); }
+    catch { let h = 5381; for (const ch of txt) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0; return "x" + h.toString(16); }
+  }
+  let unlocked = false;
+  function lockScreen(onOpen) {
+    if (document.getElementById("lock")) return;
+    L.stopSay();
+    const el = document.createElement("div");
+    el.id = "lock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Aplikasi terkunci");
+    el.innerHTML = `<form class="lock-box" id="lockForm">
+        <svg class="welcome-mark" viewBox="80 96 352 336" aria-hidden="true"><path fill="#ffe45c" d="M160 112h192a64 64 0 0 1 64 64v108a64 64 0 0 1-64 64H226l-86 62 12-62h8a64 64 0 0 1-64-64V176a64 64 0 0 1 64-64z"/><circle cx="170" cy="230" r="15" fill="#14161b"/><rect x="207" y="202" width="30" height="56" rx="15" fill="#14161b"/><rect x="263" y="178" width="30" height="104" rx="15" fill="#14161b"/><rect x="319" y="154" width="30" height="152" rx="15" fill="#14161b"/></svg>
+        <h2>Dari Sunyi terkunci</h2>
+        <p class="muted">Masukkan PIN untuk membuka.</p>
+        <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" aria-label="PIN">
+        <button class="btn primary big" type="submit">Buka</button>
+        <p class="lock-msg" id="lockMsg"></p>
+        <button class="link" type="button" id="forgot">Lupa PIN?</button>
+      </form>`;
+    document.body.appendChild(el);
+    const inp = el.querySelector("#lockPin"), msg = el.querySelector("#lockMsg");
+    setTimeout(() => inp.focus(), 50);
+    el.querySelector("#lockForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if ((await hashPin(inp.value.trim())) === L.state.pinHash) { unlocked = true; el.remove(); onOpen && onOpen(); }
+      else { msg.textContent = "PIN salah. Coba lagi."; inp.value = ""; inp.focus(); }
+    });
+    el.querySelector("#forgot").addEventListener("click", (e) => {
+      const b = e.currentTarget;
+      if (!b.dataset.armed) { b.dataset.armed = "1"; msg.textContent = "PIN tidak bisa dipulihkan. Untuk membuka tanpa PIN, semua progres harus dihapus. Klik sekali lagi kalau yakin."; b.textContent = "Hapus progres & buka"; return; }
+      L.reset(); unlocked = true; el.remove(); applyTheme(); onOpen && onOpen();
+    });
+  }
+  const guarded = (fn) => () => (L.state.pinHash && !unlocked ? lockScreen(fn) : fn());
+
   // ---------- Kerangka ----------
   const TABS = [["home", "Beranda", I.home], ["guru", "Guru", I.guru], ["grammar", "Grammar", I.grammar], ["pron", "Pelafalan", I.pron], ["speak", "Bicara", I.speak], ["vocab", "Kosakata", I.vocab]];
   const navHtml = (cls) => TABS.map(([id, label, ic]) => `<a href="#${id}" class="${cls}" data-tab="${id}">${ic}<span>${label}</span></a>`).join("");
@@ -1033,6 +1092,17 @@ Assess it fairly for a ${w.lvl} task. Reply with ONLY a JSON object:
       <h1>Pengaturan</h1>
       <section class="card set"><h3>Target XP harian</h3><div class="seg">${[40, 80, 120, 200].map((g) => `<button class="seg-btn ${s.goal === g ? "on" : ""}" data-goal="${g}">${g}</button>`).join("")}</div><small class="muted">40 santai · 80 normal · 120 serius · 200 intensif</small></section>
       <section class="card set"><h3>Kata baru per hari</h3><div class="seg">${[5, 10, 15, 20].map((n) => `<button class="seg-btn ${(s.newPerDay || 10) === n ? "on" : ""}" data-new="${n}">${n}</button>`).join("")}</div><small class="muted">Lebih banyak kata baru berarti lebih banyak kartu ulangan di hari-hari berikutnya.</small></section>
+      <section class="card set"><h3>Tampilan</h3>
+        <div class="seg">${[["auto", "Otomatis"], ["light", "Terang"], ["dark", "Gelap"]].map(([k, l]) => `<button class="seg-btn ${(s.theme || "auto") === k ? "on" : ""}" data-mode="${k}">${l}</button>`).join("")}</div>
+        <small class="muted">Otomatis mengikuti pengaturan HP / Claude-mu.</small>
+        <div class="swatches">${Object.entries(ACCENTS).map(([k, a]) => `<button class="swatch ${(s.accent || "blue") === k ? "on" : ""}" data-accent="${k}" aria-label="Warna ${a.name}"><span style="background:${a.field[0]}"></span>${a.name}</button>`).join("")}</div></section>
+      <section class="card set"><h3>Kunci aplikasi</h3>
+        ${s.pinHash ? `<p class="muted">PIN aktif. Aplikasi meminta PIN setiap kali dibuka.</p>
+          <div class="btn-row"><button class="btn" id="lockNow">Kunci sekarang</button></div>
+          <div class="pin-row"><input id="pinOld" type="password" inputmode="numeric" maxlength="6" placeholder="PIN sekarang" autocomplete="off"><button class="btn" id="pinOff">Hapus PIN</button></div>`
+        : `<p class="muted">Pasang PIN 4–6 angka supaya orang lain yang memakai perangkatmu tidak bisa membuka aplikasi dan progresmu.</p>
+          <div class="pin-row"><input id="pin1" type="password" inputmode="numeric" maxlength="6" placeholder="PIN baru" autocomplete="off"><input id="pin2" type="password" inputmode="numeric" maxlength="6" placeholder="Ulangi PIN" autocomplete="off"><button class="btn primary" id="pinOn">Pasang PIN</button></div>`}
+        <small class="muted" id="pinMsg"></small></section>
       <section class="card set"><h3>Suara</h3><label class="toggle"><input type="checkbox" id="av" ${s.autoVoice ? "checked" : ""}> Bacakan balasan Tutor AI secara otomatis</label></section>
       <section class="card set"><h3>Cadangan progres</h3>
         <p class="muted">${L.cap.cloud ? "Progresmu sudah tersinkron otomatis dengan akun Claude. Kode cadangan berguna untuk berjaga-jaga." : "Progres saat ini hanya tersimpan di browser ini. Buat kode cadangan untuk memindahkannya ke perangkat lain."}</p>
@@ -1044,6 +1114,20 @@ Assess it fairly for a ${w.lvl} task. Reply with ONLY a JSON object:
       <section class="card set"><h3>Atur ulang</h3><p class="muted">Menghapus semua progres, XP, streak, buku kesalahan, dan riwayat tes.</p><div class="btn-row"><button class="btn" id="resetBtn">Atur ulang progres</button></div></section>
       <p class="muted center foot-note">Dari Sunyi — dari diam jadi fasih. Oleh mhmdfbyanto.</p>`);
     on("[data-goal]", (e, el) => { L.state.goal = +el.dataset.goal; L.save(); renderStats(); settings(); });
+    const pinMsg = () => document.getElementById("pinMsg");
+    on("#pinOn", async () => {
+      const a = document.getElementById("pin1").value.trim(), b = document.getElementById("pin2").value.trim();
+      if (!/^\d{4,6}$/.test(a)) { pinMsg().textContent = "PIN harus 4–6 angka."; return; }
+      if (a !== b) { pinMsg().textContent = "Kedua PIN tidak sama."; return; }
+      L.state.pinHash = await hashPin(a); unlocked = true; L.save(); settings();
+    });
+    on("#pinOff", async () => {
+      if ((await hashPin(document.getElementById("pinOld").value.trim())) !== L.state.pinHash) { pinMsg().textContent = "PIN sekarang salah."; return; }
+      delete L.state.pinHash; L.save(); settings();
+    });
+    on("#lockNow", () => { unlocked = false; lockScreen(home); });
+    on("[data-mode]", (e, el) => { L.state.theme = el.dataset.mode; L.save(); applyTheme(); settings(); });
+    on("[data-accent]", (e, el) => { L.state.accent = el.dataset.accent; L.save(); applyTheme(); settings(); });
     on("[data-new]", (e, el) => { L.state.newPerDay = +el.dataset.new; L.save(); settings(); });
     on("#av", (e, el) => { L.state.autoVoice = el.checked; L.save(); }, "change");
     on("#exp", () => {
@@ -1156,7 +1240,7 @@ Assess it fairly for a ${w.lvl} task. Reply with ONLY a JSON object:
 
   // ---------- Router ----------
   const ROUTES = { home, guru: guruHome, grammar: grammarList, pron: pronList, speak: speakHub, vocab: vocabHub };
-  function route() { const tab = (location.hash || "#home").slice(1); (ROUTES[tab] || home)(); }
+  function route() { if (L.state.pinHash && !unlocked) return lockScreen(route); const tab = (location.hash || "#home").slice(1); (ROUTES[tab] || home)(); }
   window.addEventListener("hashchange", route);
   // Klik tab yang sama tetap kembali ke halaman utama tab itu
   document.querySelectorAll("[data-tab]").forEach((a) => a.addEventListener("click", (e) => { if (location.hash === "#" + a.dataset.tab) { e.preventDefault(); route(); } }));
