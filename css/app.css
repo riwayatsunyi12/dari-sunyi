@@ -85,7 +85,7 @@ main { margin-left: var(--side); padding: 40px max(5vw, 24px) 96px; }
   .top-stats { display: flex; gap: 16px; }
   .top-stats .stat span { display: none; }
   .tabbar {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; inset: auto 0 0 0; z-index: 10;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: fixed; inset: auto 0 0 0; z-index: 10;
     background: var(--card); border-top: 1px solid var(--line); padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
   }
   .tab-link { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 600; border-radius: 10px; }
@@ -212,7 +212,7 @@ textarea { resize: vertical; }
 .ask-form { display: flex; gap: 8px; margin-top: 12px; }
 .ask-form input { flex: 1; }
 .ask-out { margin-top: 14px; padding: 14px 16px; background: var(--soft); border-radius: 11px; line-height: 1.6; }
-.cta-bar { position: sticky; bottom: 16px; margin-top: 36px; display: flex; justify-content: center; z-index: 5; }
+.cta-bar { position: sticky; bottom: 16px; margin-top: 36px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; z-index: 5; }
 .cta-bar .btn { box-shadow: 0 6px 20px -8px rgba(20, 22, 27, .45); }
 @media (max-width: 899px) { .cta-bar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
 
@@ -367,3 +367,18 @@ textarea { resize: vertical; }
   .formula th, .formula td { padding: 10px 12px; }
   .bubble { max-width: 94%; }
 }
+
+/* ---------- Guru ---------- */
+.loading { display: grid; justify-items: center; gap: 14px; padding: 72px 0; color: var(--muted); text-align: center; }
+.loading .dots i { width: 10px; height: 10px; background: var(--brand); }
+.why { margin-top: 8px; }
+.q-title { font-size: clamp(24px, 3.4vw, 32px); }
+.big-text { font-size: 18px; font-weight: 600; display: flex; gap: 10px; align-items: flex-start; }
+.topic-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.tchip { padding: 6px 10px; border-radius: 99px; background: var(--bad-soft); color: var(--bad); font-size: 14px; font-weight: 600; }
+.tchip b { margin-left: 4px; }
+.row.static { cursor: default; }
+.row.static:hover .row-txt b { color: inherit; }
+.row-num.bad { border-color: var(--bad-soft); background: var(--bad-soft); color: var(--bad); font-size: 12px; }
+.row-txt .right { font-weight: 600; }
+.row-txt s { color: var(--bad); }

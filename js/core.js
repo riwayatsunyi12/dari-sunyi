@@ -50,7 +50,7 @@ window.L = window.L || {};
 
   // ---------- Progres ----------
   const KEY = "lancar-english:v2";
-  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, streak: 0, lastDay: null, days: {}, grammar: {}, pron: {}, dialogs: {}, srs: {}, newCount: { d: null, n: 0 }, goal: 80, autoVoice: true });
+  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, streak: 0, lastDay: null, days: {}, grammar: {}, pron: {}, dialogs: {}, srs: {}, newCount: { d: null, n: 0 }, goal: 80, autoVoice: true, mistakes: [], notes: [], guru: { sessions: 0, last: null } });
   const readLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   L.state = Object.assign(fresh(), readLocal() || {});
   L.DAILY_NEW = 10;
@@ -234,6 +234,24 @@ window.L = window.L || {};
       due: seen.filter((w) => s[w.en].due <= t).length,
       newLeft: Math.max(0, Math.min(L.DAILY_NEW - L.state.newCount.n, words.length - seen.length))
     };
+  };
+
+  // ---------- Buku kesalahan ----------
+  /* Simpan soal yang dijawab salah supaya bisa diulang & dipakai Guru AI. */
+  L.logMistake = (item, topic, given) => {
+    const list = L.state.mistakes || (L.state.mistakes = []);
+    const key = (item.kind || "") + "|" + (item.prompt || item.audio || "");
+    const old = list.find((m) => m.key === key);
+    if (old) { old.n++; old.at = Date.now(); old.given = given; }
+    else list.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), key, topic, given, n: 1, at: Date.now(), item: JSON.parse(JSON.stringify(item)) });
+    if (list.length > 80) list.length = 80;
+  };
+  L.clearMistake = (key) => { L.state.mistakes = (L.state.mistakes || []).filter((m) => m.key !== key); };
+  /* Koreksi dari percakapan AI (untuk profil Guru) */
+  L.logNote = (wrong, right, why) => {
+    const n = L.state.notes || (L.state.notes = []);
+    n.unshift({ wrong, right, why, at: Date.now() });
+    if (n.length > 30) n.length = 30;
   };
 
   // ---------- Status selesai ----------

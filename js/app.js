@@ -21,11 +21,13 @@
     spark: svg('<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'),
     flame: svg('<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-3 1-6 1-9z"/>'),
     send: svg('<path d="M4 12l16-8-6 16-3-7z"/>'),
-    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>')
+    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    guru: svg('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6"/>'),
+    book: svg('<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/>')
   };
 
   // ---------- Kerangka ----------
-  const TABS = [["home", "Beranda", I.home], ["grammar", "Grammar", I.grammar], ["pron", "Pelafalan", I.pron], ["speak", "Bicara", I.speak], ["vocab", "Kosakata", I.vocab]];
+  const TABS = [["home", "Beranda", I.home], ["guru", "Guru", I.guru], ["grammar", "Grammar", I.grammar], ["pron", "Pelafalan", I.pron], ["speak", "Bicara", I.speak], ["vocab", "Kosakata", I.vocab]];
   const navHtml = (cls) => TABS.map(([id, label, ic]) => `<a href="#${id}" class="${cls}" data-tab="${id}">${ic}<span>${label}</span></a>`).join("");
   document.getElementById("sideNav").innerHTML = navHtml("nav-link");
   document.getElementById("tabbar").innerHTML = navHtml("tab-link");
@@ -60,11 +62,12 @@
 
   // ---------- Beranda ----------
   function levelInfo() {
-    const a1 = G.filter((g) => g.lvl === "A1"), a2 = G.filter((g) => g.lvl === "A2");
-    const d1 = a1.filter((g) => L.done.grammar(g.id)).length, d2 = a2.filter((g) => L.done.grammar(g.id)).length;
-    if (d1 < a1.length) return { code: "A1", name: "Pemula", note: `${d1} dari ${a1.length} pelajaran A1 selesai` };
-    if (d2 < a2.length) return { code: "A2", name: "Dasar", note: `A1 tuntas · ${d2} dari ${a2.length} pelajaran A2 selesai` };
-    return { code: "B1", name: "Menengah", note: "A1 & A2 tuntas — siap naik ke B1" };
+    const cnt = (l) => { const all = G.filter((g) => g.lvl === l); return [all.filter((g) => L.done.grammar(g.id)).length, all.length]; };
+    const [d1, n1] = cnt("A1"), [d2, n2] = cnt("A2"), [d3, n3] = cnt("B1");
+    if (d1 < n1) return { code: "A1", name: "Pemula", note: `${d1} dari ${n1} pelajaran A1 selesai` };
+    if (d2 < n2) return { code: "A2", name: "Dasar", note: `A1 tuntas · ${d2} dari ${n2} pelajaran A2 selesai` };
+    if (d3 < n3) return { code: "B1", name: "Menengah", note: `A2 tuntas · ${d3} dari ${n3} pelajaran B1 selesai` };
+    return { code: "B1+", name: "Mandiri", note: "Kurikulum B1 tuntas — perbanyak bicara dengan Guru & Tutor AI" };
   }
   function greeting() { const h = new Date().getHours(); return h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 19 ? "Selamat sore" : "Selamat malam"; }
 
@@ -72,11 +75,13 @@
     const st = L.srsStats(), lv = levelInfo();
     const nextG = G.find((g) => !L.done.grammar(g.id)), nextP = P.find((p) => !L.done.pron(p.id)), nextD = D.find((d) => !L.done.dialog(d.id));
     const gDone = G.filter((g) => L.done.grammar(g.id)).length, pDone = P.filter((p) => L.done.pron(p.id)).length, dDone = D.filter((d) => L.done.dialog(d.id)).length;
-    const map = ["A1", "A2"].map((lvl) => `<div class="map-row"><span class="map-lvl">${lvl}</span><div class="map-cells">${G.filter((g) => g.lvl === lvl).map((g) => {
+    const map = ["A1", "A2", "B1"].map((lvl) => `<div class="map-row"><span class="map-lvl">${lvl}</span><div class="map-cells">${G.filter((g) => g.lvl === lvl).map((g) => {
       const best = L.state.grammar[g.id]?.best, done = L.done.grammar(g.id), isNext = nextG && nextG.id === g.id;
       return `<button class="cell ${done ? "done" : best != null ? "tried" : ""} ${isNext ? "next" : ""}" data-lesson="${g.id}" title="${esc(g.title)}"><span>${G.indexOf(g) + 1}</span></button>`;
     }).join("")}</div></div>`).join("");
+    const nMist = (L.state.mistakes || []).length, guruToday = (L.state.guru || {}).last === L.today();
     const plan = [
+      L.cap.ai ? { ic: I.guru, t: "Pelajaran hari ini bersama Guru", s: "Disusun dari level & kesalahanmu · ±10 menit", go: "guru", done: guruToday } : nMist && { ic: I.book, t: "Latih ulang buku kesalahan", s: `${nMist} soal yang pernah salah`, go: "guru" },
       { ic: I.vocab, t: "Ulang kosakata", s: st.due + st.newLeft ? `${st.due} kartu jatuh tempo · ${st.newLeft} kata baru` : "Semua kartu beres hari ini", go: "vocab-review", done: !(st.due + st.newLeft) },
       nextG && { ic: I.grammar, t: `Grammar: ${nextG.title}`, s: nextG.sub, go: "lesson:" + nextG.id },
       nextP && { ic: I.pron, t: `Pelafalan: ${nextP.title}`, s: nextP.ipa, go: "pron:" + nextP.id },
@@ -125,7 +130,7 @@
   }
   function go(target) {
     const [k, id] = target.split(":");
-    ({ "vocab-review": () => vocabReview(), lesson: () => lesson(id), pron: () => pronModule(id), dialog: () => dialog(id), ai: () => aiPick() })[k]();
+    ({ guru: () => (L.cap.ai ? guruSession() : guruHome()), "vocab-review": () => vocabReview(), lesson: () => lesson(id), pron: () => pronModule(id), dialog: () => dialog(id), ai: () => aiPick() })[k]();
   }
 
   // ---------- Grammar ----------
@@ -136,10 +141,11 @@
     }).join("");
     show("grammar", `
       <h1>Grammar</h1>
-      <p class="lead">Dua puluh pelajaran inti dari A1 sampai A2, dijelaskan dalam bahasa Indonesia. Kerjakan berurutan; skor ≥ 80% menandai pelajaran selesai.</p>
+      <p class="lead">${G.length} pelajaran inti dari A1 sampai B1, dijelaskan dalam bahasa Indonesia. Kerjakan berurutan; skor ≥ 80% menandai pelajaran selesai.</p>
       ${L.cap.ai ? `<button class="feature" id="checkBtn"><span class="feature-ic">${I.spark}</span><span><b>Periksa tulisanmu</b><small>Tulis kalimat bahasa Inggris apa saja, tutor AI mengoreksi dan menjelaskan kesalahannya.</small></span>${I.arrow}</button>` : ""}
       <h2 class="lvl-head"><span class="lvl">A1</span> Pemula</h2><div class="list">${rows("A1")}</div>
-      <h2 class="lvl-head"><span class="lvl">A2</span> Dasar</h2><div class="list">${rows("A2")}</div>`, { live: true, rerender: grammarList });
+      <h2 class="lvl-head"><span class="lvl">A2</span> Dasar</h2><div class="list">${rows("A2")}</div>
+      <h2 class="lvl-head"><span class="lvl">B1</span> Menengah</h2><div class="list">${rows("B1")}</div>`, { live: true, rerender: grammarList });
     on("[data-lesson]", (e, el) => lesson(el.dataset.lesson));
     on("#checkBtn", writingCheck);
   }
@@ -163,9 +169,10 @@
       ${L.cap.ai ? `<section class="card ask"><h3>${I.spark} Masih bingung? Tanya tutor</h3>
         <form id="askForm" class="ask-form"><input id="askInput" placeholder="Contoh: kapan pakai is dan kapan are?" autocomplete="off"><button class="btn" type="submit">Tanya</button></form>
         <div id="askOut" class="ask-out" hidden></div></section>` : ""}
-      <div class="cta-bar"><button class="btn primary big" id="startEx">Mulai latihan · ${g.ex.length} soal</button></div>`);
+      <div class="cta-bar"><button class="btn primary big" id="startEx">Mulai latihan · ${g.ex.length} soal</button>${L.cap.ai ? `<button class="btn big" id="moreEx">${I.spark} Soal baru dari Guru</button>` : ""}</div>`);
     bindPlay();
     on("#startEx", () => grammarPractice(id));
+    on("#moreEx", () => guruExtra(id));
     on("#askForm", async (e) => {
       e.preventDefault();
       const q = document.getElementById("askInput").value.trim(), out = document.getElementById("askOut");
@@ -191,7 +198,7 @@
   function grammarPractice(id) {
     const g = G.find((x) => x.id === id), idx = G.indexOf(g);
     runEx({
-      tab: "grammar", title: g.title, back: () => lesson(id), items: L.shuffle(grammarItems(g)), xpEach: 5,
+      tab: "grammar", title: g.title, topic: g.title, back: () => lesson(id), items: L.shuffle(grammarItems(g)), xpEach: 5,
       onDone: (score) => {
         const prev = L.state.grammar[id]?.best || 0;
         L.state.grammar[id] = { best: Math.max(prev, score) };
@@ -202,7 +209,8 @@
   }
 
   // ---------- Mesin latihan ----------
-  function runEx({ tab, title, items, back, onDone, next, xpEach = 5, passAt = 80 }) {
+  const mkey = (it) => (it.kind || "") + "|" + (it.prompt || it.audio || "");
+  function runEx({ tab, title, items, back, onDone, next, xpEach = 5, passAt = 80, topic = null, alwaysNext = false }) {
     let i = 0, right = 0, answered = false;
     function step() {
       const it = items[i]; answered = false;
@@ -220,7 +228,7 @@
       if (it.audio) { L.say(it.audio); on("#aud", () => L.say(it.audio)); on("#audSlow", () => L.say(it.audio, { slow: true })); }
       if (it.kind === "mc") {
         body.innerHTML = `<div class="opts">${it.opts.map((o, k) => `<button class="opt" data-o="${esc(o)}"><kbd>${k + 1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>`;
-        on(".opt", (e, el) => check(el.dataset.o === it.ans, el));
+        on(".opt", (e, el) => check(el.dataset.o === it.ans, el, el.dataset.o));
       } else if (it.kind === "order") {
         const end = (it.ans.match(/[.?!]$/) || [""])[0];
         const words = it.ans.replace(/[.?!]$/, "").split(" ");
@@ -233,23 +241,24 @@
             <button class="btn primary" id="chk" ${pool.length ? "disabled" : ""}>Periksa</button>`;
           on("[data-p]", (e, el) => { if (answered) return; built.push(pool.splice(+el.dataset.p, 1)[0]); draw(); });
           on("[data-b]", (e, el) => { if (answered) return; pool.push(built.splice(+el.dataset.b, 1)[0]); draw(); });
-          on("#chk", () => check(L.same(built.map((b) => b.w).join(" "), it.ans)));
+          on("#chk", () => { const t = built.map((b) => b.w).join(" "); check(L.same(t, it.ans), null, t); });
         };
         draw();
       } else {
         body.innerHTML = `<button class="btn primary" id="chk">Periksa</button>`;
         const inp = document.getElementById("typeIn");
         inp.focus();
-        const go = () => { if (inp.value.trim()) check(it.answers.some((a) => L.same(a, inp.value))); };
+        const go = () => { if (inp.value.trim()) check(it.answers.some((a) => L.same(a, inp.value)), null, inp.value.trim()); };
         on("#chk", go);
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
       }
       on("#quit", back);
     }
-    function check(ok, el) {
+    function check(ok, el, given) {
       if (answered) return; answered = true;
       const it = items[i];
-      if (ok) { right++; L.addXp(xpEach); }
+      if (ok) { right++; L.clearMistake(mkey(it)); L.addXp(xpEach); }
+      else if (it.topic || topic) { L.logMistake(it, it.topic || topic, given || ""); L.save(); }
       $view.querySelectorAll(".opt").forEach((b) => { b.disabled = true; if (b.dataset.o === it.ans) b.classList.add("correct"); });
       if (el && !ok) el.classList.add("wrong");
       const inp = document.getElementById("typeIn"); if (inp) { inp.disabled = true; inp.classList.add(ok ? "good" : "bad"); }
@@ -278,7 +287,7 @@
           <div class="btn-row">
             <button class="btn" id="again">Ulangi</button>
             <button class="btn" id="backBtn">Kembali</button>
-            ${next && score >= passAt ? `<button class="btn primary" id="nextBtn">${esc(next.label)}</button>` : ""}
+            ${next && (score >= passAt || alwaysNext) ? `<button class="btn primary" id="nextBtn">${esc(next.label)}</button>` : ""}
           </div>
         </section>`);
       on("#again", () => { i = 0; right = 0; items = L.shuffle(items); step(); });
@@ -365,12 +374,12 @@
     bindPlay();
     const save = (k, score) => { const cur = L.state.pron[id] || {}; const was = L.done.pron(id); cur[k] = Math.max(cur[k] || 0, score); L.state.pron[id] = cur; if (!was && L.done.pron(id)) L.addXp(20); else L.save(); };
     on("#actListen", () => runEx({
-      tab: "pron", title: p.title, back: () => pronModule(id), xpEach: 3,
+      tab: "pron", title: p.title, topic: "Pelafalan: " + p.title, back: () => pronModule(id), xpEach: 3,
       items: Array.from({ length: 10 }, () => { const pr = p.pairs[Math.floor(Math.random() * p.pairs.length)], w = pr[Math.random() < 0.5 ? 0 : 1]; return { kind: "mc", label: "Dengarkan. Kata mana yang diucapkan?", audio: w, opts: pr, ans: w, explain: `${pr[0]} vs ${pr[1]}` }; }),
       onDone: (sc) => save("listen", sc)
     }));
     on("#actDrill", () => runEx({
-      tab: "pron", title: p.title, back: () => pronModule(id), xpEach: 3,
+      tab: "pron", title: p.title, topic: "Pelafalan: " + p.title, back: () => pronModule(id), xpEach: 3,
       items: L.shuffle(p.drills.map((d) => ({ kind: "mc", label: "Latihan pola", prompt: d[1], opts: d[2], ans: d[2][d[3]], explain: d[4], audio: d[5] || null }))),
       onDone: (sc) => save("drill", sc)
     }));
@@ -613,6 +622,7 @@ Rules:
         history.push({ role: "assistant", content: reply });
         if (userNode) {
           const c = r.correction && r.correction.corrected && !L.same(r.correction.corrected, userText) ? r.correction : null;
+          if (c) { L.logNote(userText, String(c.corrected), String(c.explanation || "")); L.save(); }
           const box = document.createElement("div");
           box.className = c ? "correction" : "correction ok";
           box.innerHTML = c ? `<p>${I.spark} Lebih tepat: <b>${esc(c.corrected)}</b> ${playBtn(String(c.corrected), "small")}</p><small>${esc(c.explanation || "")}</small>` : `<p>${I.check} Kalimatmu sudah benar</p>`;
@@ -639,6 +649,175 @@ Rules:
     msg.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("chatForm").requestSubmit(); } });
     recorder(document.getElementById("rec"), (said) => send(said), "Bicara");
     ask();
+  }
+
+  // ---------- Guru (AI pribadi) ----------
+  function learnerProfile() {
+    const lv = levelInfo();
+    const done = G.filter((g) => L.done.grammar(g.id)).map((g) => g.title);
+    const next = G.find((g) => !L.done.grammar(g.id));
+    const ms = (L.state.mistakes || []).slice(0, 12).map((m) => `- [${m.topic}] ${m.item.prompt || m.item.audio} → correct: ${m.item.ans || (m.item.answers || [])[0]}; learner answered: ${m.given || "?"} (${m.n}x)`);
+    const notes = (L.state.notes || []).slice(0, 8).map((n) => `- "${n.wrong}" → "${n.right}"`);
+    return `Learner profile:
+- Indonesian adult (20s), started English from zero, goal: become truly fluent.
+- Current level: ${lv.code} (${lv.note}).
+- Grammar lessons completed: ${done.length ? done.join(", ") : "none yet"}.
+- Next lesson in the curriculum: ${next ? next.title : "curriculum finished"}.
+- Recent exercise mistakes:
+${ms.join("\n") || "- none recorded"}
+- Recent mistakes in conversation:
+${notes.join("\n") || "- none"}
+- Guru sessions completed: ${(L.state.guru || {}).sessions || 0}.`;
+  }
+  const EX_SHAPES = `{"kind": "mc", "prompt": "English sentence with ___ or a short question", "options": ["…", "…", "…"], "answer": "exactly one of the options", "explain": "alasan singkat dalam bahasa Indonesia"}
+   {"kind": "type", "prompt": "English sentence with exactly one ___ (you may add a base verb in brackets, e.g. (go))", "answers": ["accepted answer", "other accepted form"], "explain": "alasan singkat dalam bahasa Indonesia"}
+   {"kind": "order", "prompt": "kalimat dalam bahasa Indonesia", "answer": "The English translation, 4-10 words."}`;
+  function aiItems(arr, topic) {
+    return (Array.isArray(arr) ? arr : []).map((x) => {
+      if (!x || typeof x !== "object") return null;
+      const p = String(x.prompt || "").trim(), explain = x.explain ? String(x.explain) : "";
+      if (x.kind === "mc") {
+        const opts = [...new Set((x.options || []).map((o) => String(o).trim()).filter(Boolean))], ans = String(x.answer || "").trim();
+        if (!p || opts.length < 2 || opts.length > 5 || !opts.includes(ans)) return null;
+        return { kind: "mc", label: "Pilih jawaban yang tepat", prompt: p, opts: L.shuffle(opts), ans, explain, say: p.includes("___") ? p.replace(/\s*\([^)]*\)/g, "").replace("___", ans) : null, topic };
+      }
+      if (x.kind === "type") {
+        const answers = (x.answers || []).map((a) => String(a).trim()).filter(Boolean);
+        if (p.split("___").length !== 2 || !answers.length) return null;
+        return { kind: "type", label: "Ketik kata yang hilang", prompt: p, answers, explain, say: p.replace(/\s*\([^)]*\)/g, "").replace("___", answers[0]), topic };
+      }
+      if (x.kind === "order") {
+        const ans = String(x.answer || "").trim(), n = ans.split(/\s+/).length;
+        if (!p || n < 3 || n > 14) return null;
+        return { kind: "order", label: "Susun menjadi kalimat bahasa Inggris", prompt: p, ans, say: ans, topic };
+      }
+      return null;
+    }).filter(Boolean);
+  }
+  const loadingView = (tab, back, text) => show(tab, `${back}<div class="loading"><span class="dots"><i></i><i></i><i></i></span><p>${esc(text)}</p></div>`);
+  const errorView = (tab, back, err, retry) => { show(tab, `${back}<div class="feedback bad"><p>${esc(L.aiError(err))}</p></div><div class="btn-row"><button class="btn primary" id="retry">Coba lagi</button></div>`); on("#retry", retry); };
+
+  function guruHome() {
+    const ms = L.state.mistakes || [], notes = L.state.notes || [], g = L.state.guru || {};
+    const doneToday = g.last === L.today();
+    const byTopic = {}; ms.forEach((m) => { byTopic[m.topic] = (byTopic[m.topic] || 0) + m.n; });
+    const topics = Object.entries(byTopic).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const ansOf = (it) => it.ans || (it.answers || [])[0] || "";
+    show("guru", `
+      <h1>Guru</h1>
+      <p class="lead">Guru pribadimu. Dia tahu levelmu, pelajaran yang sudah selesai, dan kesalahan yang sering kamu buat — lalu menyusun pelajaran khusus untukmu setiap hari.</p>
+      ${L.cap.ai ? `<button class="feature" id="todayBtn"><span class="feature-ic">${I.guru}</span><span><b>${doneToday ? "Pelajaran tambahan" : "Mulai pelajaran hari ini"}</b><small>±10 menit · penjelasan, 8 soal baru, dan tugas bicara yang dinilai${doneToday ? " · pelajaran hari ini sudah selesai ✓" : ""}</small></span>${I.arrow}</button>`
+        : `<div class="card"><p class="muted">Guru AI aktif saat aplikasi dibuka di Claude. Buku kesalahan di bawah tetap bisa dipakai.</p></div>`}
+      <div class="tiles">
+        <div class="tile"><b>${g.sessions || 0}</b><span>sesi dengan Guru</span></div>
+        <div class="tile"><b>${ms.length}</b><span>soal di buku kesalahan</span></div>
+        <div class="tile"><b>${notes.length}</b><span>koreksi percakapan</span></div>
+      </div>
+      <div class="block-head"><h2>Buku kesalahan</h2>${ms.length ? `<button class="btn primary" id="rvBtn">Latih ulang ${Math.min(10, ms.length)} soal</button>` : ""}</div>
+      ${ms.length ? `<p class="muted">Jawab benar sekali untuk menghapus soal dari buku. Topik yang paling sering salah:</p>
+        <div class="topic-chips">${topics.map(([t, n]) => `<span class="tchip">${esc(t)} <b>${n}</b></span>`).join("")}</div>
+        <div class="list">${ms.slice(0, 12).map((m) => `<div class="row static"><span class="row-num bad">${m.n}×</span><span class="row-txt"><b>${esc(m.item.prompt || "(soal dengar) " + (m.item.audio || ""))}</b><small><s>${esc(m.given || "—")}</s> → <span class="right">${esc(ansOf(m.item))}</span> · ${esc(m.topic)}</small></span></div>`).join("")}</div>`
+        : `<p class="muted">Belum ada kesalahan tercatat. Kerjakan latihan; soal yang salah otomatis masuk ke sini.</p>`}
+      ${notes.length ? `<h2>Koreksi dari percakapan</h2><div class="mistakes">${notes.slice(0, 6).map((n) => `<div class="mistake"><p class="wrong">${I.x}<s>${esc(n.wrong)}</s></p><p class="right">${I.check}<b>${esc(n.right)}</b></p><small>${esc(n.why)}</small></div>`).join("")}</div>` : ""}`, { live: true, rerender: guruHome });
+    on("#todayBtn", guruSession);
+    on("#rvBtn", () => runEx({ tab: "guru", title: "Buku kesalahan", items: L.shuffle(ms.slice(0, 10).map((m) => ({ ...m.item, topic: m.topic }))), back: guruHome, xpEach: 5, onDone: () => L.save() }));
+  }
+
+  async function guruSession() {
+    const back = backBtn("Guru", "#guru");
+    loadingView("guru", back, "Guru sedang menyiapkan pelajaran khusus untukmu…");
+    const token = current;
+    let r;
+    try {
+      r = await L.askJSON(`You are "Guru", a warm, demanding-but-kind personal English teacher. Your student wants to become truly fluent.
+${learnerProfile()}
+
+Plan today's ~10-minute lesson. Choose ONE focus: prefer fixing their most frequent recent mistakes; if there are none, reinforce or preview the next curriculum lesson, or teach a practical speaking pattern for their level. Explanations in Indonesian (casual, clear); every example and exercise in natural English at their level, with adult everyday contexts (work, family, travel, life in Indonesia).
+Reply with ONLY a JSON object:
+{"greeting": "1 kalimat sapaan penyemangat (Indonesia)", "focus": "judul fokus hari ini (Indonesia, singkat)", "why": "1 kalimat kenapa topik ini dipilih untuknya (Indonesia)", "explanation": "penjelasan inti dalam bahasa Indonesia, maks 120 kata, boleh **tebal**", "examples": [{"en": "…", "id": "…"}, 4 items],
+ "exercises": [exactly 8 items mixing these shapes:
+   ${EX_SHAPES}
+ ],
+ "speaking": {"question": "one English question the learner answers aloud in 2-4 sentences about their own life, using today's focus", "hint": "petunjuk singkat bahasa Indonesia + contoh awal jawaban"}}`);
+    } catch (err) { if (current === token) errorView("guru", back, err, guruSession); return; }
+    if (current !== token) return;
+    const focus = String(r.focus || "Pelajaran hari ini");
+    const items = aiItems(r.exercises, "Guru: " + focus);
+    if (items.length < 3) return errorView("guru", back, { code: "invalid_json" }, guruSession);
+    const examples = (Array.isArray(r.examples) ? r.examples : []).filter((x) => x && x.en);
+    const sp = r.speaking && r.speaking.question ? r.speaking : { question: "Tell me about your day. What did you do?", hint: "Ceritakan harimu dalam 2–4 kalimat." };
+    function lessonView() {
+      show("guru", `
+        ${back}
+        <header class="page-head"><p class="meta"><span class="lvl">${esc(levelInfo().code)}</span> Pelajaran dari Guru</p><h1>${esc(focus)}</h1>
+          ${r.greeting ? `<p class="lead">${esc(r.greeting)}</p>` : ""}${r.why ? `<p class="muted why">${esc(r.why)}</p>` : ""}</header>
+        <section class="card prose">${md(String(r.explanation || ""))}</section>
+        ${examples.length ? `<h2>Contoh</h2><div class="examples">${examples.map((x) => `<div class="ex-row">${playBtn(String(x.en))}<div><b>${esc(x.en)}</b><small>${esc(x.id || "")}</small></div></div>`).join("")}</div>` : ""}
+        <div class="cta-bar"><button class="btn primary big" id="go">Mulai latihan · ${items.length} soal</button></div>`);
+      bindPlay();
+      on("#go", () => runEx({ tab: "guru", title: focus, items, back: lessonView, xpEach: 5, alwaysNext: true, next: { label: "Lanjut: tugas bicara", fn: speakTask } }));
+    }
+    function speakTask() {
+      show("guru", `
+        ${back}
+        <header class="page-head"><p class="meta">Tugas bicara · ${esc(focus)}</p><h1 class="q-title">${esc(sp.question)}</h1>
+          <div class="btn-row">${playBtn(String(sp.question))}<span class="muted">${esc(sp.hint || "")}</span></div></header>
+        <div id="rec" class="rec-wrap"></div>
+        <form id="spForm" class="card"><textarea id="spText" rows="4" placeholder="Jawab dengan bicara (tombol di atas) atau ketik di sini, 2–4 kalimat."></textarea>
+          <div class="btn-row"><button class="btn primary" type="submit" id="spBtn">Kirim ke Guru</button><span class="muted" id="spState"></span></div></form>
+        <div id="spOut"></div>`);
+      bindPlay();
+      const ta = document.getElementById("spText");
+      recorder(document.getElementById("rec"), (said) => { ta.value = (ta.value ? ta.value + " " : "") + said; });
+      on("#spForm", async (e) => {
+        e.preventDefault();
+        const ans = ta.value.trim(); if (!ans) return;
+        const btn = document.getElementById("spBtn"), st = document.getElementById("spState"), out = document.getElementById("spOut");
+        btn.disabled = true; st.textContent = "Guru sedang menilai…";
+        try {
+          const v = await L.askJSON(`You are an English teacher. A ${levelInfo().code} learner (Indonesian adult) answered this question aloud or in writing: "${sp.question}". Today's focus: ${focus}.
+Learner's answer (may be a speech transcript; ignore punctuation and capitalization): """${ans.slice(0, 1500)}"""
+Reply with ONLY a JSON object: {"score": integer 0-100 (communication + accuracy for their level), "corrected": "their answer with errors fixed, keeping their meaning", "feedback": "2-3 kalimat umpan balik dalam bahasa Indonesia: apa yang sudah bagus, apa yang perlu diperbaiki", "better": "a more natural version a fluent speaker might say (1-3 sentences)"}`);
+          const score = Math.max(0, Math.min(100, Math.round(+v.score || 0)));
+          if (v.corrected && !L.same(String(v.corrected), ans)) L.logNote(ans, String(v.corrected), String(v.feedback || ""));
+          const g = L.state.guru || (L.state.guru = { sessions: 0 });
+          const first = g.last !== L.today();
+          g.sessions = (g.sessions || 0) + 1; g.last = L.today();
+          L.addXp(first ? 30 : 15);
+          out.innerHTML = `<section class="card">
+            <p class="fb-title ${score >= 70 ? "ok" : ""}">Nilai bicara: ${score}/100</p>
+            <p>${esc(v.feedback || "")}</p>
+            ${v.corrected ? `<h3>Versi benar</h3><p class="big-text">${playBtn(String(v.corrected))}${esc(v.corrected)}</p>` : ""}
+            ${v.better ? `<h3>Lebih natural</h3><p>${playBtn(String(v.better))}${esc(v.better)}</p>` : ""}
+            <div class="btn-row"><a class="btn primary" href="#guru">Selesai</a><button class="btn" id="redo">Jawab lagi</button></div></section>`;
+          bindPlay(out);
+          document.getElementById("redo").onclick = () => { out.innerHTML = ""; ta.focus(); };
+        } catch (err) { out.innerHTML = `<p class="feedback bad">${esc(L.aiError(err))}</p>`; }
+        btn.disabled = false; st.textContent = "";
+      }, "submit");
+    }
+    lessonView();
+  }
+
+  async function guruExtra(id) {
+    const g = G.find((x) => x.id === id), back = backBtn(g.title, "#grammar");
+    loadingView("grammar", back, "Guru sedang membuat soal baru…");
+    const token = current;
+    let r;
+    try {
+      r = await L.askJSON(`You are an English teacher.
+${learnerProfile()}
+
+Create 8 NEW practice exercises (different from typical textbook ones) for the grammar lesson "${g.title}" (${g.lvl}): ${g.intro.replace(/<[^>]+>/g, "")}
+Use natural English and adult everyday contexts (work, family, travel, life in Indonesia). If the learner has recent mistakes on this topic, target them.
+Reply with ONLY a JSON object: {"exercises": [8 items mixing these shapes:
+   ${EX_SHAPES}
+]}`);
+    } catch (err) { if (current === token) errorView("grammar", back, err, () => guruExtra(id)); return; }
+    if (current !== token) return;
+    const items = aiItems(r.exercises, g.title);
+    if (items.length < 3) return errorView("grammar", back, { code: "invalid_json" }, () => guruExtra(id));
+    runEx({ tab: "grammar", title: g.title + " (soal Guru)", items, back: () => lesson(id), xpEach: 5, next: { label: "Soal baru lagi", fn: () => guruExtra(id) } });
   }
 
   // ---------- Kosakata ----------
@@ -710,7 +889,7 @@ Rules:
   }
 
   // ---------- Router ----------
-  const ROUTES = { home, grammar: grammarList, pron: pronList, speak: speakHub, vocab: vocabHub };
+  const ROUTES = { home, guru: guruHome, grammar: grammarList, pron: pronList, speak: speakHub, vocab: vocabHub };
   function route() { const tab = (location.hash || "#home").slice(1); (ROUTES[tab] || home)(); }
   window.addEventListener("hashchange", route);
   // Klik tab yang sama tetap kembali ke halaman utama tab itu

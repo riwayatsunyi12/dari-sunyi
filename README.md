@@ -11,7 +11,9 @@ Aplikasi belajar bahasa Inggris **dari nol untuk orang dewasa**, dengan penjelas
 ## Isi
 | Bagian | Isi |
 |---|---|
-| **Grammar** | 20 pelajaran A1 → A2 (to be, articles, simple present, do/does, preposisi, there is, can, kata tanya, present continuous, past, future, countable, perbandingan, present perfect, modal). Tiap pelajaran: konsep, rumus, contoh bersuara, kesalahan umum orang Indonesia, 8 latihan (pilihan ganda, perbaiki kalimat, susun kata, isian). |
+| **Guru (AI)** | Guru pribadi yang membaca profil belajar (level, pelajaran selesai, kesalahan terbaru) dan menyusun pelajaran harian: penjelasan, contoh, 8 soal baru, tugas bicara yang dinilai. Juga membuat soal baru tanpa batas untuk setiap pelajaran grammar. |
+| **Buku Kesalahan** | Setiap jawaban salah dicatat otomatis (maks. 80) dan bisa dilatih ulang; jawab benar sekali untuk menghapusnya. Koreksi dari percakapan AI juga disimpan. |
+| **Grammar** | 31 pelajaran A1 → B1 (B1: past continuous, used to, present perfect continuous, conditional 0/1/2, passive, relative clauses, gerund vs infinitive, reported speech, modal deduksi, phrasal verbs). 20 pelajaran A1 → A2 (to be, articles, simple present, do/does, preposisi, there is, can, kata tanya, present continuous, past, future, countable, perbandingan, present perfect, modal). Tiap pelajaran: konsep, rumus, contoh bersuara, kesalahan umum orang Indonesia, 8 latihan (pilihan ganda, perbaiki kalimat, susun kata, isian). |
 | **Pelafalan** | 11 modul bunyi yang sulit bagi orang Indonesia: /iː/–/ɪ/, /æ/–/e/, th, v–f, sh–s, z–s, konsonan akhir, -ed, -s, tekanan kata, can/can't. Latihan dengar pasangan minimal, latihan pola, dan tes ucap dengan mikrofon. |
 | **Bicara** | 8 dialog situasi (perkenalan, kafe, arah, small talk kantor, wawancara kerja, telepon, hotel, dokter) — pengguna memerankan satu pihak; shadowing; dikte. |
 | **Tutor AI** | Percakapan role-play (6 skenario, level A1/A2/B1) dengan koreksi tiap kalimat; periksa tulisan; tanya-jawab di tiap pelajaran grammar. |
@@ -34,7 +36,7 @@ index.html            kerangka halaman (hosting sendiri)
 css/app.css           tampilan
 js/core.js            progres, suara, mikrofon, AI, spaced repetition, pembanding kalimat
 js/app.js             semua halaman & alur latihan
-js/content/*.js       materi: grammar, pronunciation, speaking, vocab
+js/content/*.js       materi: grammar (A1–A2), grammar-b1, pronunciation, speaking, vocab
 sw.js, manifest       mode offline / PWA
 ```
 
