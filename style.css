@@ -10,6 +10,8 @@
   --good-soft: #e3f6ea;
   --bad: #d64545;
   --bad-soft: #fde8e8;
+  --warn: #b7791f;
+  --warn-soft: #fdf3e1;
   --radius: 16px;
 }
 @media (prefers-color-scheme: dark) {
@@ -25,6 +27,8 @@
     --good-soft: #17301f;
     --bad: #ff7a7a;
     --bad-soft: #3a1c1c;
+    --warn: #f0b252;
+    --warn-soft: #3a2c15;
   }
 }
 * { box-sizing: border-box; }
@@ -105,3 +109,13 @@ h2 { font-size: 1.15rem; margin: 24px 0 12px; }
 .result .big { font-size: 3.5rem; }
 .result .score { font-size: 2rem; font-weight: 800; }
 .counter { color: var(--muted); font-size: .9rem; margin: 8px 0; }
+
+/* --- v2: tombol kecil, latihan bicara, kata sulit --- */
+.btn.mini { padding: 4px 10px; vertical-align: middle; margin-left: 4px; }
+.talk { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.talk .feedback { margin: 0; width: 100%; }
+.feedback:not(.good):not(.bad) { background: var(--primary-soft); color: var(--text); }
+.unit.review { margin-top: 8px; border-color: var(--warn); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.foot { text-align: center; margin-top: 28px; }
+.link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: .9rem; }

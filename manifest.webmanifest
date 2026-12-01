@@ -1,0 +1,11 @@
+{
+  "name": "Belajar Inggris",
+  "short_name": "Belajar Inggris",
+  "description": "Belajar bahasa Inggris dari nol",
+  "lang": "id",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#2f6fed",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

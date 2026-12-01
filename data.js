@@ -165,5 +165,106 @@ window.UNITS = [
       { en: "house", id: "rumah", say: "haus", ex: "My house is small." },
       { en: "car", id: "mobil", say: "kar", ex: "A red car." }
     ]
+  },
+  {
+    id: "days",
+    title: "Hari & Bulan",
+    emoji: "📅",
+    desc: "Nama hari, bulan, dan kata waktu",
+    note: "Nama hari dan bulan selalu diawali huruf besar: Monday, January. Pakai \"on\" untuk hari (on Monday) dan \"in\" untuk bulan (in July).",
+    words: [
+      { en: "Monday", id: "Senin", say: "man-dei", ex: "I go to school on Monday." },
+      { en: "Tuesday", id: "Selasa", say: "tyuz-dei", ex: "See you on Tuesday." },
+      { en: "Wednesday", id: "Rabu", say: "wenz-dei", ex: "Wednesday is busy." },
+      { en: "Thursday", id: "Kamis", say: "therz-dei", ex: "We meet on Thursday." },
+      { en: "Friday", id: "Jumat", say: "frai-dei", ex: "Friday is my favorite day." },
+      { en: "Saturday", id: "Sabtu", say: "se-ter-dei", ex: "I play football on Saturday." },
+      { en: "Sunday", id: "Minggu", say: "san-dei", ex: "We rest on Sunday." },
+      { en: "January", id: "Januari", say: "je-nyu-e-ri", ex: "My birthday is in January." },
+      { en: "today", id: "hari ini", say: "tu-dei", ex: "Today is Monday." },
+      { en: "tomorrow", id: "besok", say: "tu-mo-rou", ex: "See you tomorrow." },
+      { en: "yesterday", id: "kemarin", say: "yes-ter-dei", ex: "Yesterday was Sunday." }
+    ],
+    fill: [
+      { q: "I have a class ___ Monday.", a: "on", opts: ["on", "in", "at"], id: "Saya ada kelas hari Senin." },
+      { q: "We go on holiday ___ July.", a: "in", opts: ["on", "in", "at"], id: "Kami berlibur bulan Juli." },
+      { q: "The shop is closed ___ Sunday.", a: "on", opts: ["on", "in", "at"], id: "Tokonya tutup hari Minggu." }
+    ]
+  },
+  {
+    id: "food",
+    title: "Makanan & Minuman",
+    emoji: "🍜",
+    desc: "Memesan makanan dan menyatakan suka",
+    note: "\"I like ...\" = Saya suka. \"I don't like ...\" = Saya tidak suka. Untuk memesan dengan sopan: \"I would like ..., please.\" (Saya mau ..., ya.)",
+    words: [
+      { en: "rice", id: "nasi", say: "rais", ex: "I eat rice every day." },
+      { en: "chicken", id: "ayam", say: "ci-ken", ex: "I like fried chicken." },
+      { en: "fish", id: "ikan", say: "fisy", ex: "Fish is healthy." },
+      { en: "egg", id: "telur", say: "eg", ex: "I want an egg." },
+      { en: "bread", id: "roti", say: "bred", ex: "Bread and butter." },
+      { en: "vegetables", id: "sayuran", say: "vej-te-bels", ex: "Eat your vegetables." },
+      { en: "fruit", id: "buah", say: "frut", ex: "I like fruit." },
+      { en: "tea", id: "teh", say: "ti", ex: "A cup of tea, please." },
+      { en: "coffee", id: "kopi", say: "ko-fi", ex: "My father drinks coffee." },
+      { en: "hungry", id: "lapar", say: "hang-gri", ex: "I am hungry." },
+      { en: "delicious", id: "enak / lezat", say: "di-li-syes", ex: "This food is delicious!" }
+    ],
+    fill: [
+      { q: "I ___ like spicy food.", a: "don't", opts: ["don't", "doesn't", "not"], id: "Saya tidak suka makanan pedas." },
+      { q: "She ___ like coffee.", a: "doesn't", opts: ["don't", "doesn't", "not"], id: "Dia tidak suka kopi." },
+      { q: "I would ___ a glass of water, please.", a: "like", opts: ["like", "likes", "liking"], id: "Saya mau segelas air, ya." }
+    ]
+  },
+  {
+    id: "time",
+    title: "Jam & Waktu",
+    emoji: "⏰",
+    desc: "Bertanya dan menyebut jam",
+    note: "Bertanya jam: \"What time is it?\" Jawab: \"It's seven o'clock.\" (jam 7 tepat). \"half past seven\" = jam setengah delapan (7.30). Pakai \"at\" untuk jam: at 8 o'clock.",
+    words: [
+      { en: "What time is it?", id: "Jam berapa sekarang?", say: "wot taim iz it", ex: "Excuse me, what time is it?" },
+      { en: "o'clock", id: "tepat (jam)", say: "o-klok", ex: "It's nine o'clock." },
+      { en: "half past", id: "lewat setengah (… .30)", say: "haf past", ex: "It's half past six." },
+      { en: "quarter past", id: "lewat seperempat (… .15)", say: "kwor-ter past", ex: "It's quarter past ten." },
+      { en: "morning", id: "pagi", say: "mor-ning", ex: "I study in the morning." },
+      { en: "afternoon", id: "siang / sore", say: "af-ter-nun", ex: "Good afternoon!" },
+      { en: "evening", id: "malam (awal)", say: "iv-ning", ex: "Good evening, everyone." },
+      { en: "minute", id: "menit", say: "mi-nit", ex: "Wait a minute." },
+      { en: "hour", id: "jam (durasi)", say: "awer", ex: "One hour is sixty minutes." },
+      { en: "early", id: "pagi-pagi / lebih awal", say: "er-li", ex: "I wake up early." },
+      { en: "late", id: "terlambat", say: "leit", ex: "Don't be late!" }
+    ],
+    fill: [
+      { q: "The class starts ___ 8 o'clock.", a: "at", opts: ["at", "on", "in"], id: "Kelas mulai jam 8." },
+      { q: "I wake up ___ the morning.", a: "in", opts: ["at", "on", "in"], id: "Saya bangun di pagi hari." },
+      { q: "___ time is it?", a: "What", opts: ["What", "Where", "Who"], id: "Jam berapa sekarang?" }
+    ]
+  },
+  {
+    id: "past",
+    title: "Past Tense (Kemarin)",
+    emoji: "⏪",
+    desc: "Bercerita tentang kejadian lampau",
+    note: "Untuk kejadian lampau, kebanyakan kata kerja + \"-ed\": play → played. Ada juga yang berubah bentuk: go → went, eat → ate. To be lampau: I/He/She was, You/We/They were.",
+    words: [
+      { en: "went", id: "pergi (lampau dari go)", say: "went", ex: "I went to Bali last year." },
+      { en: "ate", id: "makan (lampau dari eat)", say: "eit", ex: "She ate noodles yesterday." },
+      { en: "drank", id: "minum (lampau dari drink)", say: "drenk", ex: "We drank tea." },
+      { en: "saw", id: "melihat (lampau dari see)", say: "so", ex: "I saw a movie." },
+      { en: "played", id: "bermain (lampau dari play)", say: "pleid", ex: "They played football." },
+      { en: "studied", id: "belajar (lampau dari study)", say: "sta-did", ex: "I studied last night." },
+      { en: "was", id: "adalah (lampau, I/he/she/it)", say: "woz", ex: "I was tired." },
+      { en: "were", id: "adalah (lampau, you/we/they)", say: "wer", ex: "They were happy." },
+      { en: "last night", id: "tadi malam", say: "last nait", ex: "I slept early last night." },
+      { en: "last week", id: "minggu lalu", say: "last wik", ex: "We met last week." }
+    ],
+    fill: [
+      { q: "Yesterday I ___ to the market.", a: "went", opts: ["go", "went", "goes"], id: "Kemarin saya pergi ke pasar." },
+      { q: "She ___ sick last week.", a: "was", opts: ["was", "were", "is"], id: "Dia sakit minggu lalu." },
+      { q: "We ___ at home last night.", a: "were", opts: ["was", "were", "are"], id: "Kami di rumah tadi malam." },
+      { q: "He ___ football yesterday.", a: "played", opts: ["play", "plays", "played"], id: "Dia bermain sepak bola kemarin." },
+      { q: "I ___ fried rice this morning.", a: "ate", opts: ["eat", "ate", "eats"], id: "Saya makan nasi goreng tadi pagi." }
+    ]
   }
 ];
