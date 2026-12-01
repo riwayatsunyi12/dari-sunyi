@@ -50,7 +50,7 @@ window.L = window.L || {};
 
   // ---------- Progres ----------
   const KEY = "lancar-english:v2";
-  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, streak: 0, lastDay: null, days: {}, grammar: {}, pron: {}, dialogs: {}, srs: {}, newCount: { d: null, n: 0 }, goal: 80, autoVoice: true, mistakes: [], notes: [], guru: { sessions: 0, last: null }, stories: {}, tests: [] });
+  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, streak: 0, lastDay: null, days: {}, grammar: {}, pron: {}, dialogs: {}, srs: {}, newCount: { d: null, n: 0 }, goal: 80, autoVoice: true, mistakes: [], notes: [], guru: { sessions: 0, last: null }, stories: {}, tests: [], podcasts: {}, writing: {}, newPerDay: 10, onboarded: false });
   const readLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   L.state = Object.assign(fresh(), readLocal() || {});
   L.DAILY_NEW = 10;
@@ -70,6 +70,14 @@ window.L = window.L || {};
     clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 1500);
   };
   L.reset = () => { L.state = fresh(); L.save(); L.emit("stats"); };
+  /* Pulihkan dari kode cadangan */
+  L.exportCode = () => "DS1:" + btoa(unescape(encodeURIComponent(JSON.stringify(L.state))));
+  L.importCode = (code) => {
+    const raw = String(code || "").trim().replace(/^DS1:/, "");
+    const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (!data || typeof data !== "object" || typeof data.xp !== "number" || !data.grammar) throw new Error("bad");
+    L.state = Object.assign(fresh(), data); L.save(); L.emit("stats");
+  };
 
   L.addXp = (n) => {
     const s = L.state, t = L.today();
@@ -118,13 +126,15 @@ window.L = window.L || {};
   let browserVoice = null;
   const pickVoice = () => { const vs = window.speechSynthesis ? speechSynthesis.getVoices() : []; browserVoice = vs.find((v) => /en[-_]US/i.test(v.lang) && /Google|Samantha|Natural/i.test(v.name)) || vs.find((v) => /en[-_]US/i.test(v.lang)) || vs.find((v) => /^en/i.test(v.lang)) || null; };
   if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  function browserSay(text, slow) {
+  const PITCH = { airy: 1.2, glassy: 1.1, rounded: 0.85, buttery: 0.95 };
+  function browserSay(text, slow, voice) {
     return new Promise((res) => {
       if (!window.speechSynthesis) return res();
       try {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = "en-US"; u.rate = slow ? 0.7 : 0.95; if (browserVoice) u.voice = browserVoice;
+        if (voice && PITCH[voice]) u.pitch = PITCH[voice];
         u.onend = u.onerror = () => res();
         speechSynthesis.speak(u);
       } catch { res(); }
@@ -136,7 +146,7 @@ window.L = window.L || {};
     if (!text) return;
     const tts = L.cap.tts;
     if (tts) {
-      try { await tts.speak(text, { language: "en", rate: opts.slow ? 0.75 : 1 }); return; }
+      try { await tts.speak(text, Object.assign({ language: "en", rate: opts.slow ? 0.75 : 1 }, opts.voice ? { voice: opts.voice } : {})); return; }
       catch (e) {
         const c = e && e.code;
         if (c === "not_granted") { L.cap.tts = null; L.ttsOff = true; L.emit("caps"); return; }
@@ -145,7 +155,7 @@ window.L = window.L || {};
       }
     }
     if (L.ttsOff) return;
-    return browserSay(text, opts.slow);
+    return browserSay(text, opts.slow, opts.voice);
   };
   /* Bacakan beberapa kalimat berurutan dalam SATU permintaan (suara Claude butuh klik untuk mulai).
      onLine(i) dipanggil saat kalimat ke-i mulai dibaca. */
@@ -155,7 +165,7 @@ window.L = window.L || {};
       let un = null;
       try {
         un = tts.onLine(({ line }) => onLine(line));
-        await tts.speak(lines.map((text) => ({ text, language: "en" })), { rate: opts.slow ? 0.75 : 1 });
+        await tts.speak(lines.map((x) => (typeof x === "string" ? { text: x, language: "en" } : Object.assign({ language: "en" }, x))), { rate: opts.slow ? 0.75 : 1 });
         return;
       } catch (e) {
         const c = e && e.code;
@@ -165,7 +175,7 @@ window.L = window.L || {};
     }
     if (L.ttsOff) return;
     L._linesStop = false;
-    for (let i = 0; i < lines.length && !L._linesStop; i++) { onLine(i); await browserSay(lines[i], opts.slow); }
+    for (let i = 0; i < lines.length && !L._linesStop; i++) { const x = lines[i]; onLine(i); await browserSay(typeof x === "string" ? x : x.text, opts.slow, typeof x === "string" ? null : x.voice); }
   };
   L.stopSay = () => { L._linesStop = true; try { L.cap.tts && L.cap.tts.stop(); } catch {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} };
 
@@ -252,7 +262,7 @@ window.L = window.L || {};
       seen: seen.length,
       mastered: seen.filter((w) => s[w.en].iv >= 7).length,
       due: seen.filter((w) => s[w.en].due <= t).length,
-      newLeft: Math.max(0, Math.min(L.DAILY_NEW - L.state.newCount.n, words.length - seen.length))
+      newLeft: Math.max(0, Math.min((L.state.newPerDay || L.DAILY_NEW) - L.state.newCount.n, words.length - seen.length))
     };
   };
 

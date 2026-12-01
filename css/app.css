@@ -401,3 +401,36 @@ textarea { resize: vertical; }
 .test-card small { color: var(--muted); }
 .test-bars { max-width: 520px; margin: 8px auto 12px; }
 .center { text-align: center; }
+
+/* ---------- Podcast, menulis, pengaturan, perkenalan ---------- */
+.who { font: 700 12px/1 "Inter", sans-serif; padding: 4px 8px; border-radius: 6px; justify-self: start; margin-bottom: 4px; }
+.who-A { background: var(--brand-soft); color: var(--brand); }
+.who-B { background: var(--mark); color: #14161b; }
+.act-chart { position: relative; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; height: 120px; align-items: end; margin-bottom: 6px; }
+.act-col { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 4px; justify-items: center; }
+.act-bar { align-self: end; width: 100%; max-width: 18px; border-radius: 4px 4px 2px 2px; background: var(--brand); min-height: 2px; }
+.act-bar.hit { background: var(--mark); outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
+.act-col small { font-size: 11px; color: var(--muted); }
+.write-box textarea { font-size: 17px; line-height: 1.6; }
+.ok-text { color: var(--good); font-weight: 600; }
+.model { margin-top: 16px; }
+.model summary { font-weight: 700; cursor: pointer; }
+.model-text { margin-top: 12px; line-height: 1.7; }
+.grade-head { display: flex; align-items: center; gap: 20px; }
+.grade-head .result-score { font-size: 72px; }
+.grade-head > div { display: grid; gap: 4px; }
+.rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 4px 24px; margin: 12px 0 4px; }
+.card ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.set { margin-top: 14px; display: grid; gap: 10px; }
+.set h3 { margin: 0; }
+.set textarea { font-family: ui-monospace, monospace; font-size: 13px; }
+.seg-btn small { font-weight: 500; opacity: .75; }
+.seg { flex-wrap: wrap; }
+.foot-note { margin-top: 28px; }
+.welcome { text-align: center; padding: 16px 0 8px; display: grid; justify-items: center; gap: 6px; }
+.welcome-mark { width: 96px; height: 92px; margin-bottom: 10px; }
+.welcome .lead { margin: 8px auto 0; }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 28px 0 8px; }
+.how > div { display: grid; gap: 6px; padding: 16px; border-radius: var(--radius); background: var(--soft); }
+.how b { display: flex; align-items: center; gap: 8px; color: var(--brand); }
+.how small { color: var(--muted); font-size: 14px; }
