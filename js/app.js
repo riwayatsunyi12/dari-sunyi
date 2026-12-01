@@ -21,6 +21,7 @@
     spark: svg('<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'),
     flame: svg('<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-3 1-6 1-9z"/>'),
     send: svg('<path d="M4 12l16-8-6 16-3-7z"/>'),
+    gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>'),
     arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
     guru: svg('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6"/>'),
     book: svg('<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/>')
@@ -88,7 +89,8 @@
   // ---------- Kerangka ----------
   const TABS = [["home", "Beranda", I.home], ["guru", "Guru", I.guru], ["grammar", "Grammar", I.grammar], ["pron", "Pelafalan", I.pron], ["speak", "Bicara", I.speak], ["vocab", "Kosakata", I.vocab]];
   const navHtml = (cls) => TABS.map(([id, label, ic]) => `<a href="#${id}" class="${cls}" data-tab="${id}">${ic}<span>${label}</span></a>`).join("");
-  document.getElementById("sideNav").innerHTML = navHtml("nav-link");
+  document.getElementById("sideNav").innerHTML = navHtml("nav-link") + `<a href="#settings" class="nav-link nav-set" data-tab="settings">${I.gear}<span>Pengaturan</span></a>`;
+  const topGear = document.getElementById("topGear"); if (topGear) topGear.innerHTML = I.gear;
   document.getElementById("tabbar").innerHTML = navHtml("tab-link");
 
   let current = null;
@@ -1087,7 +1089,7 @@ Assess it fairly for a ${w.lvl} task. Reply with ONLY a JSON object:
   // ---------- Pengaturan ----------
   function settings() {
     const s = L.state;
-    show("home", `
+    show("settings", `
       ${backBtn("Beranda", "#home")}
       <h1>Pengaturan</h1>
       <section class="card set"><h3>Target XP harian</h3><div class="seg">${[40, 80, 120, 200].map((g) => `<button class="seg-btn ${s.goal === g ? "on" : ""}" data-goal="${g}">${g}</button>`).join("")}</div><small class="muted">40 santai · 80 normal · 120 serius · 200 intensif</small></section>
@@ -1239,7 +1241,7 @@ Assess it fairly for a ${w.lvl} task. Reply with ONLY a JSON object:
   }
 
   // ---------- Router ----------
-  const ROUTES = { home, guru: guruHome, grammar: grammarList, pron: pronList, speak: speakHub, vocab: vocabHub };
+  const ROUTES = { settings, home, guru: guruHome, grammar: grammarList, pron: pronList, speak: speakHub, vocab: vocabHub };
   function route() { if (L.state.pinHash && !unlocked) return lockScreen(route); const tab = (location.hash || "#home").slice(1); (ROUTES[tab] || home)(); }
   window.addEventListener("hashchange", route);
   // Klik tab yang sama tetap kembali ke halaman utama tab itu
