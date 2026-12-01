@@ -50,7 +50,7 @@ window.L = window.L || {};
 
   // ---------- Progres ----------
   const KEY = "lancar-english:v2";
-  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, streak: 0, lastDay: null, days: {}, grammar: {}, pron: {}, dialogs: {}, srs: {}, newCount: { d: null, n: 0 }, goal: 80, autoVoice: true, mistakes: [], notes: [], guru: { sessions: 0, last: null } });
+  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, streak: 0, lastDay: null, days: {}, grammar: {}, pron: {}, dialogs: {}, srs: {}, newCount: { d: null, n: 0 }, goal: 80, autoVoice: true, mistakes: [], notes: [], guru: { sessions: 0, last: null }, stories: {}, tests: [] });
   const readLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   L.state = Object.assign(fresh(), readLocal() || {});
   L.DAILY_NEW = 10;
@@ -147,7 +147,27 @@ window.L = window.L || {};
     if (L.ttsOff) return;
     return browserSay(text, opts.slow);
   };
-  L.stopSay = () => { try { L.cap.tts && L.cap.tts.stop(); } catch {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} };
+  /* Bacakan beberapa kalimat berurutan dalam SATU permintaan (suara Claude butuh klik untuk mulai).
+     onLine(i) dipanggil saat kalimat ke-i mulai dibaca. */
+  L.sayLines = async (lines, opts = {}) => {
+    const tts = L.cap.tts, onLine = opts.onLine || (() => {});
+    if (tts) {
+      let un = null;
+      try {
+        un = tts.onLine(({ line }) => onLine(line));
+        await tts.speak(lines.map((text) => ({ text, language: "en" })), { rate: opts.slow ? 0.75 : 1 });
+        return;
+      } catch (e) {
+        const c = e && e.code;
+        if (c === "not_granted") { L.cap.tts = null; L.ttsOff = true; L.emit("caps"); return; }
+        if (c === "stopped" || c === "no_gesture" || c === "busy" || c === "rate_limited") return;
+      } finally { if (un) un(); }
+    }
+    if (L.ttsOff) return;
+    L._linesStop = false;
+    for (let i = 0; i < lines.length && !L._linesStop; i++) { onLine(i); await browserSay(lines[i], opts.slow); }
+  };
+  L.stopSay = () => { L._linesStop = true; try { L.cap.tts && L.cap.tts.stop(); } catch {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} };
 
   // ---------- Mikrofon (Speech-to-Text) ----------
   const WebRec = window.SpeechRecognition || window.webkitSpeechRecognition;

@@ -1,6 +1,6 @@
 // Service worker: simpan file aplikasi agar bisa dipakai offline.
-const CACHE = "darisunyi-v5";
-const FILES = ["./", "index.html", "css/app.css", "js/core.js", "js/app.js", "js/content/grammar.js", "js/content/grammar-b1.js", "js/content/pronunciation.js", "js/content/speaking.js", "js/content/vocab.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
+const CACHE = "darisunyi-v6";
+const FILES = ["./", "index.html", "css/app.css", "js/core.js", "js/app.js", "js/content/grammar.js", "js/content/grammar-b1.js", "js/content/grammar-b2.js", "js/content/stories.js", "js/content/pronunciation.js", "js/content/speaking.js", "js/content/vocab.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

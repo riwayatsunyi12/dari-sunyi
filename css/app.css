@@ -382,3 +382,22 @@ textarea { resize: vertical; }
 .row-num.bad { border-color: var(--bad-soft); background: var(--bad-soft); color: var(--bad); font-size: 12px; }
 .row-txt .right { font-weight: 600; }
 .row-txt s { color: var(--bad); }
+
+/* ---------- Cerita & tes ---------- */
+.player { display: flex; align-items: center; gap: 20px; padding: 20px; border-radius: var(--radius); background: var(--field); color: var(--field-ink); }
+.player .play.huge { background: var(--mark); color: #14161b; }
+.player-txt { display: grid; gap: 4px; }
+.player-txt .muted { color: var(--field-muted); }
+.player .toggle { color: var(--field-muted); margin-top: 4px; }
+.story-text { display: grid; gap: 2px; margin-top: 18px; border-top: 1px solid var(--line); }
+.sent { display: grid; gap: 2px; text-align: left; padding: 12px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; }
+.sent .en { font-size: 18px; font-weight: 600; }
+.sent small { color: var(--muted); }
+.sent.now { background: var(--hl); }
+.sent:hover .en { color: var(--brand); }
+.feature.slim { margin: 12px 0 14px; padding: 14px 18px; }
+.test-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 16px; padding: 16px 18px; border: 1.5px solid var(--line); border-radius: var(--radius); }
+.test-card > div { display: grid; gap: 4px; }
+.test-card small { color: var(--muted); }
+.test-bars { max-width: 520px; margin: 8px auto 12px; }
+.center { text-align: center; }

@@ -63,11 +63,12 @@
   // ---------- Beranda ----------
   function levelInfo() {
     const cnt = (l) => { const all = G.filter((g) => g.lvl === l); return [all.filter((g) => L.done.grammar(g.id)).length, all.length]; };
-    const [d1, n1] = cnt("A1"), [d2, n2] = cnt("A2"), [d3, n3] = cnt("B1");
+    const [d1, n1] = cnt("A1"), [d2, n2] = cnt("A2"), [d3, n3] = cnt("B1"), [d4, n4] = cnt("B2");
     if (d1 < n1) return { code: "A1", name: "Pemula", note: `${d1} dari ${n1} pelajaran A1 selesai` };
     if (d2 < n2) return { code: "A2", name: "Dasar", note: `A1 tuntas · ${d2} dari ${n2} pelajaran A2 selesai` };
     if (d3 < n3) return { code: "B1", name: "Menengah", note: `A2 tuntas · ${d3} dari ${n3} pelajaran B1 selesai` };
-    return { code: "B1+", name: "Mandiri", note: "Kurikulum B1 tuntas — perbanyak bicara dengan Guru & Tutor AI" };
+    if (d4 < n4) return { code: "B2", name: "Menengah atas", note: `B1 tuntas · ${d4} dari ${n4} pelajaran B2 selesai` };
+    return { code: "B2+", name: "Mandiri", note: "Kurikulum B2 tuntas — perbanyak bicara & mendengar untuk menuju fasih" };
   }
   function greeting() { const h = new Date().getHours(); return h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 19 ? "Selamat sore" : "Selamat malam"; }
 
@@ -75,13 +76,14 @@
     const st = L.srsStats(), lv = levelInfo();
     const nextG = G.find((g) => !L.done.grammar(g.id)), nextP = P.find((p) => !L.done.pron(p.id)), nextD = D.find((d) => !L.done.dialog(d.id));
     const gDone = G.filter((g) => L.done.grammar(g.id)).length, pDone = P.filter((p) => L.done.pron(p.id)).length, dDone = D.filter((d) => L.done.dialog(d.id)).length;
-    const map = ["A1", "A2", "B1"].map((lvl) => `<div class="map-row"><span class="map-lvl">${lvl}</span><div class="map-cells">${G.filter((g) => g.lvl === lvl).map((g) => {
+    const map = ["A1", "A2", "B1", "B2"].map((lvl) => `<div class="map-row"><span class="map-lvl">${lvl}</span><div class="map-cells">${G.filter((g) => g.lvl === lvl).map((g) => {
       const best = L.state.grammar[g.id]?.best, done = L.done.grammar(g.id), isNext = nextG && nextG.id === g.id;
       return `<button class="cell ${done ? "done" : best != null ? "tried" : ""} ${isNext ? "next" : ""}" data-lesson="${g.id}" title="${esc(g.title)}"><span>${G.indexOf(g) + 1}</span></button>`;
     }).join("")}</div></div>`).join("");
     const nMist = (L.state.mistakes || []).length, guruToday = (L.state.guru || {}).last === L.today();
     const plan = [
       L.cap.ai ? { ic: I.guru, t: "Pelajaran hari ini bersama Guru", s: "Disusun dari level & kesalahanmu · ±10 menit", go: "guru", done: guruToday } : nMist && { ic: I.book, t: "Latih ulang buku kesalahan", s: `${nMist} soal yang pernah salah`, go: "guru" },
+      (() => { const t = (L.state.tests || [])[0]; const due = !t || (new Date(L.today()) - new Date(t.d)) / 864e5 >= 30; return due && (L.state.xp || 0) >= 200 ? { ic: I.check, t: "Tes level bulanan", s: t ? `Terakhir ${t.d} · ${t.est}` : "Ukur levelmu: 24 soal, ±10 menit", go: "test" } : null; })(),
       { ic: I.vocab, t: "Ulang kosakata", s: st.due + st.newLeft ? `${st.due} kartu jatuh tempo · ${st.newLeft} kata baru` : "Semua kartu beres hari ini", go: "vocab-review", done: !(st.due + st.newLeft) },
       nextG && { ic: I.grammar, t: `Grammar: ${nextG.title}`, s: nextG.sub, go: "lesson:" + nextG.id },
       nextP && { ic: I.pron, t: `Pelafalan: ${nextP.title}`, s: nextP.ipa, go: "pron:" + nextP.id },
@@ -130,7 +132,7 @@
   }
   function go(target) {
     const [k, id] = target.split(":");
-    ({ guru: () => (L.cap.ai ? guruSession() : guruHome()), "vocab-review": () => vocabReview(), lesson: () => lesson(id), pron: () => pronModule(id), dialog: () => dialog(id), ai: () => aiPick() })[k]();
+    ({ test: () => levelTest(), guru: () => (L.cap.ai ? guruSession() : guruHome()), "vocab-review": () => vocabReview(), lesson: () => lesson(id), pron: () => pronModule(id), dialog: () => dialog(id), ai: () => aiPick() })[k]();
   }
 
   // ---------- Grammar ----------
@@ -141,11 +143,12 @@
     }).join("");
     show("grammar", `
       <h1>Grammar</h1>
-      <p class="lead">${G.length} pelajaran inti dari A1 sampai B1, dijelaskan dalam bahasa Indonesia. Kerjakan berurutan; skor ≥ 80% menandai pelajaran selesai.</p>
+      <p class="lead">${G.length} pelajaran inti dari A1 sampai B2, dijelaskan dalam bahasa Indonesia. Kerjakan berurutan; skor ≥ 80% menandai pelajaran selesai.</p>
       ${L.cap.ai ? `<button class="feature" id="checkBtn"><span class="feature-ic">${I.spark}</span><span><b>Periksa tulisanmu</b><small>Tulis kalimat bahasa Inggris apa saja, tutor AI mengoreksi dan menjelaskan kesalahannya.</small></span>${I.arrow}</button>` : ""}
       <h2 class="lvl-head"><span class="lvl">A1</span> Pemula</h2><div class="list">${rows("A1")}</div>
       <h2 class="lvl-head"><span class="lvl">A2</span> Dasar</h2><div class="list">${rows("A2")}</div>
-      <h2 class="lvl-head"><span class="lvl">B1</span> Menengah</h2><div class="list">${rows("B1")}</div>`, { live: true, rerender: grammarList });
+      <h2 class="lvl-head"><span class="lvl">B1</span> Menengah</h2><div class="list">${rows("B1")}</div>
+      <h2 class="lvl-head"><span class="lvl">B2</span> Menengah atas</h2><div class="list">${rows("B2")}</div>`, { live: true, rerender: grammarList });
     on("[data-lesson]", (e, el) => lesson(el.dataset.lesson));
     on("#checkBtn", writingCheck);
   }
@@ -210,7 +213,7 @@
 
   // ---------- Mesin latihan ----------
   const mkey = (it) => (it.kind || "") + "|" + (it.prompt || it.audio || "");
-  function runEx({ tab, title, items, back, onDone, next, xpEach = 5, passAt = 80, topic = null, alwaysNext = false }) {
+  function runEx({ tab, title, items, back, onDone, next, xpEach = 5, passAt = 80, topic = null, alwaysNext = false, onAnswer = null, finishView = null }) {
     let i = 0, right = 0, answered = false;
     function step() {
       const it = items[i]; answered = false;
@@ -257,6 +260,7 @@
     function check(ok, el, given) {
       if (answered) return; answered = true;
       const it = items[i];
+      if (onAnswer) onAnswer(it, ok);
       if (ok) { right++; L.clearMistake(mkey(it)); L.addXp(xpEach); }
       else if (it.topic || topic) { L.logMistake(it, it.topic || topic, given || ""); L.save(); }
       $view.querySelectorAll(".opt").forEach((b) => { b.disabled = true; if (b.dataset.o === it.ans) b.classList.add("correct"); });
@@ -279,6 +283,7 @@
     function finish() {
       const score = Math.round((right / items.length) * 100);
       onDone && onDone(score);
+      if (finishView) return finishView(score);
       show(tab, `
         <section class="result">
           <p class="result-score ${score >= passAt ? "pass" : ""}">${score}<small>%</small></p>
@@ -455,11 +460,17 @@
         <button class="activity" id="shBtn"><span class="act-ic">${I.play}</span><b>Shadowing</b><small>Dengar kalimat, tirukan persis, lihat kata mana yang belum jelas.</small></button>
         <button class="activity" id="dtBtn"><span class="act-ic">${I.grammar}</span><b>Dikte</b><small>Dengar lalu ketik. Melatih telinga menangkap bahasa Inggris asli.</small></button>
       </div>
+      <h2>Cerita untuk didengar</h2>
+      <p class="muted">Latih telinga dengan cerita pendek. Dengarkan tanpa teks, jawab pertanyaannya, lalu cek teksnya.</p>
+      ${L.cap.ai ? `<button class="feature slim" id="aiStoryBtn"><span class="feature-ic">${I.spark}</span><span><b>Cerita baru dari Guru</b><small>Cerita orisinal sesuai levelmu, tidak pernah habis</small></span>${I.arrow}</button>` : ""}
+      <div class="list">${window.STORIES.map((st) => { const b = (L.state.stories || {})[st.id]?.best; return `<button class="row" data-story="${st.id}"><span class="row-num ${b >= 75 ? "ok" : ""}">${b >= 75 ? I.check : `<small>${st.lvl}</small>`}</span><span class="row-txt"><b>${esc(st.title)}</b><small>${st.s.length} kalimat · ${st.q.length} pertanyaan</small></span><span class="row-meta">${b != null ? b + "%" : ""}</span></button>`; }).join("")}</div>
       <h2>Dialog situasi</h2>
       <p class="muted">Kamu memerankan B. Dengarkan lawan bicara, lalu ucapkan bagianmu.</p>
       <div class="list">${D.map((d) => { const b = L.state.dialogs[d.id]?.best; return `<button class="row" data-dialog="${d.id}"><span class="row-num ${L.done.dialog(d.id) ? "ok" : ""}">${L.done.dialog(d.id) ? I.check : `<small>${d.lvl}</small>`}</span><span class="row-txt"><b>${esc(d.title)}</b><small>${esc(d.situation)}</small></span><span class="row-meta">${b != null ? b + "%" : ""}</span></button>`; }).join("")}</div>`, { live: true, rerender: speakHub });
     on("#aiBtn", aiPick); on("#shBtn", shadowing); on("#dtBtn", dictationEx);
     on("[data-dialog]", (e, el) => dialog(el.dataset.dialog));
+    on("[data-story]", (e, el) => storyView(window.STORIES.find((x) => x.id === el.dataset.story)));
+    on("#aiStoryBtn", aiStory);
   }
 
   function dialog(id) {
@@ -580,11 +591,11 @@
   let aiLevel = null;
   function aiPick() {
     if (!L.cap.ai) return speakHub();
-    aiLevel = aiLevel || (levelInfo().code === "A1" ? "A1" : levelInfo().code === "A2" ? "A2" : "B1");
+    aiLevel = aiLevel || levelInfo().code.replace("+", "");
     show("speak", `
       ${backBtn("Bicara", "#speak")}
       <header class="page-head"><h1>Tutor AI</h1><p class="lead">Pilih situasi. Tutor membalas dengan bahasa Inggris sesuai levelmu, dan mengoreksi setiap kalimatmu dengan penjelasan bahasa Indonesia.</p></header>
-      <div class="seg" role="group" aria-label="Level bahasa tutor">${["A1", "A2", "B1"].map((l) => `<button class="seg-btn ${aiLevel === l ? "on" : ""}" data-lvl="${l}">${l}</button>`).join("")}</div>
+      <div class="seg" role="group" aria-label="Level bahasa tutor">${["A1", "A2", "B1", "B2"].map((l) => `<button class="seg-btn ${aiLevel === l ? "on" : ""}" data-lvl="${l}">${l}</button>`).join("")}</div>
       <div class="activities two">${AIS.map((s) => `<button class="activity" data-sc="${s.id}"><b>${esc(s.title)}</b><small>${esc(s.desc)}</small></button>`).join("")}</div>`);
     on("[data-lvl]", (e, el) => { aiLevel = el.dataset.lvl; aiPick(); });
     on("[data-sc]", (e, el) => aiChat(el.dataset.sc));
@@ -667,7 +678,8 @@ Rules:
 ${ms.join("\n") || "- none recorded"}
 - Recent mistakes in conversation:
 ${notes.join("\n") || "- none"}
-- Guru sessions completed: ${(L.state.guru || {}).sessions || 0}.`;
+- Guru sessions completed: ${(L.state.guru || {}).sessions || 0}.
+- Latest level test: ${(L.state.tests || [])[0] ? `${L.state.tests[0].est} on ${L.state.tests[0].d} (scores: ${Object.entries(L.state.tests[0].per).map(([k, v]) => k + " " + v + "%").join(", ")})` : "not taken yet"}.`;
   }
   const EX_SHAPES = `{"kind": "mc", "prompt": "English sentence with ___ or a short question", "options": ["…", "…", "…"], "answer": "exactly one of the options", "explain": "alasan singkat dalam bahasa Indonesia"}
    {"kind": "type", "prompt": "English sentence with exactly one ___ (you may add a base verb in brackets, e.g. (go))", "answers": ["accepted answer", "other accepted form"], "explain": "alasan singkat dalam bahasa Indonesia"}
@@ -708,6 +720,8 @@ ${notes.join("\n") || "- none"}
       <p class="lead">Guru pribadimu. Dia tahu levelmu, pelajaran yang sudah selesai, dan kesalahan yang sering kamu buat — lalu menyusun pelajaran khusus untukmu setiap hari.</p>
       ${L.cap.ai ? `<button class="feature" id="todayBtn"><span class="feature-ic">${I.guru}</span><span><b>${doneToday ? "Pelajaran tambahan" : "Mulai pelajaran hari ini"}</b><small>±10 menit · penjelasan, 8 soal baru, dan tugas bicara yang dinilai${doneToday ? " · pelajaran hari ini sudah selesai ✓" : ""}</small></span>${I.arrow}</button>`
         : `<div class="card"><p class="muted">Guru AI aktif saat aplikasi dibuka di Claude. Buku kesalahan di bawah tetap bisa dipakai.</p></div>`}
+      ${(() => { const t = (L.state.tests || [])[0]; const days = t ? Math.round((new Date(L.today()) - new Date(t.d)) / 864e5) : null;
+        return `<section class="test-card"><div><b>Tes level</b><small>${t ? `Terakhir ${esc(t.d)} · hasil <span class="lvl">${esc(t.est)}</span>${days >= 30 ? " · sudah waktunya tes lagi" : ""}` : "Ukur levelmu yang sebenarnya: 24 soal campuran A1–B2, ±10 menit."}</small></div><button class="btn ${!t || days >= 30 ? "primary" : ""}" id="testBtn">${t ? "Tes lagi" : "Mulai tes"}</button></section>`; })()}
       <div class="tiles">
         <div class="tile"><b>${g.sessions || 0}</b><span>sesi dengan Guru</span></div>
         <div class="tile"><b>${ms.length}</b><span>soal di buku kesalahan</span></div>
@@ -720,6 +734,7 @@ ${notes.join("\n") || "- none"}
         : `<p class="muted">Belum ada kesalahan tercatat. Kerjakan latihan; soal yang salah otomatis masuk ke sini.</p>`}
       ${notes.length ? `<h2>Koreksi dari percakapan</h2><div class="mistakes">${notes.slice(0, 6).map((n) => `<div class="mistake"><p class="wrong">${I.x}<s>${esc(n.wrong)}</s></p><p class="right">${I.check}<b>${esc(n.right)}</b></p><small>${esc(n.why)}</small></div>`).join("")}</div>` : ""}`, { live: true, rerender: guruHome });
     on("#todayBtn", guruSession);
+    on("#testBtn", levelTest);
     on("#rvBtn", () => runEx({ tab: "guru", title: "Buku kesalahan", items: L.shuffle(ms.slice(0, 10).map((m) => ({ ...m.item, topic: m.topic }))), back: guruHome, xpEach: 5, onDone: () => L.save() }));
   }
 
@@ -818,6 +833,97 @@ Reply with ONLY a JSON object: {"exercises": [8 items mixing these shapes:
     const items = aiItems(r.exercises, g.title);
     if (items.length < 3) return errorView("grammar", back, { code: "invalid_json" }, () => guruExtra(id));
     runEx({ tab: "grammar", title: g.title + " (soal Guru)", items, back: () => lesson(id), xpEach: 5, next: { label: "Soal baru lagi", fn: () => guruExtra(id) } });
+  }
+
+  // ---------- Cerita (latihan mendengar) ----------
+  function storyView(st, isAi = false, openText = false) {
+    const best = isAi ? null : (L.state.stories || {})[st.id]?.best;
+    let playing = false;
+    show("speak", `
+      ${backBtn("Bicara", "#speak")}
+      <header class="page-head"><p class="meta"><span class="lvl">${esc(st.lvl)}</span> Cerita${isAi ? " dari Guru" : ""}${best != null ? ` · skor terbaik ${best}%` : ""}</p><h1>${esc(st.title)}</h1>
+        <p class="lead">1. Dengarkan dulu tanpa membaca. 2. Jawab pertanyaannya. 3. Buka teks, cek bagian yang terlewat, lalu dengarkan sekali lagi.</p></header>
+      <section class="player">
+        <button class="play huge" id="pl" aria-label="Putar cerita">${I.play}</button>
+        <div class="player-txt"><b id="plState">Putar cerita</b><small class="muted">${st.s.length} kalimat</small>
+          <label class="toggle small"><input type="checkbox" id="slow"> Putar pelan</label></div>
+      </section>
+      <div class="btn-row"><button class="btn primary" id="qBtn">Jawab ${st.q.length} pertanyaan</button><button class="btn" id="txBtn">${openText ? "Sembunyikan teks" : "Tampilkan teks"}</button></div>
+      <section id="tx" class="story-text" ${openText ? "" : "hidden"}>${st.s.map(([en, idn], k) => `<button class="sent" data-k="${k}"><span class="en">${esc(en)}</span><small>${esc(idn)}</small></button>`).join("")}</section>
+      <h2>Kosakata penting</h2>
+      <div class="pairs">${st.g.map(([w, m]) => `<button class="word" data-say="${esc(w)}">${I.play}<span>${esc(w)} <small class="muted">${esc(m)}</small></span></button>`).join("")}</div>`);
+    bindPlay();
+    const token = current, pl = document.getElementById("pl"), stLabel = document.getElementById("plState");
+    const mark = (k) => $view.querySelectorAll(".sent").forEach((el) => el.classList.toggle("now", +el.dataset.k === k));
+    const setBtn = () => { pl.innerHTML = playing ? I.stop : I.play; stLabel.textContent = playing ? "Sedang diputar… ketuk untuk berhenti" : "Putar cerita"; };
+    pl.onclick = async () => {
+      if (playing) { playing = false; L.stopSay(); setBtn(); mark(-1); return; }
+      playing = true; setBtn();
+      await L.sayLines(st.s.map((x) => x[0]), { slow: document.getElementById("slow").checked, onLine: (k) => { if (current === token) mark(k); } });
+      if (current !== token) return;
+      playing = false; setBtn(); mark(-1);
+    };
+    on(".sent", (e, el) => { playing = false; L.stopSay(); setBtn(); mark(+el.dataset.k); L.say(st.s[+el.dataset.k][0], { slow: document.getElementById("slow").checked }); });
+    on("#txBtn", (e, el) => { const tx = document.getElementById("tx"); tx.hidden = !tx.hidden; el.textContent = tx.hidden ? "Tampilkan teks" : "Sembunyikan teks"; });
+    on("#qBtn", () => runEx({
+      tab: "speak", title: st.title, topic: "Mendengar: " + st.title, xpEach: 5, passAt: 75, alwaysNext: true,
+      items: st.q.map(([q, opts, a]) => ({ kind: "mc", label: "Pertanyaan tentang cerita", prompt: q, opts, ans: opts[a] })),
+      back: () => storyView(st, isAi),
+      onDone: (score) => {
+        if (isAi) return L.save();
+        const all = L.state.stories || (L.state.stories = {}), prev = all[st.id]?.best || 0;
+        all[st.id] = { best: Math.max(prev, score) };
+        if (score >= 75 && prev < 75) L.addXp(15); else L.save();
+      },
+      next: { label: "Buka teks & dengarkan lagi", fn: () => storyView(st, isAi, true) }
+    }));
+  }
+  async function aiStory() {
+    const back = backBtn("Bicara", "#speak"), lvl = levelInfo().code.replace("+", "");
+    loadingView("speak", back, "Guru sedang menulis cerita baru untukmu…");
+    const token = current;
+    let r;
+    try {
+      r = await L.askJSON(`Write a short ORIGINAL story for English listening practice.
+${learnerProfile()}
+
+Level: ${lvl} (CEFR). 8-10 sentences of natural spoken English with grammar and vocabulary suitable for ${lvl}. Topic: an everyday adult situation (work, family, travel, money, health, friendship, life in Indonesia or abroad) with a small problem and a resolution. Vary the topic; don't reuse common textbook stories.
+Reply with ONLY a JSON object: {"title": "short English title", "sentences": [{"en": "…", "id": "terjemahan bahasa Indonesia"}], "glossary": [{"en": "word or phrase from the story", "id": "arti"}] (4-6 items), "questions": [{"q": "English comprehension question", "options": ["…", "…", "…"], "answer": "exactly one of the options"}] (5 items)}`);
+    } catch (err) { if (current === token) errorView("speak", back, err, aiStory); return; }
+    if (current !== token) return;
+    const s = (r.sentences || []).filter((x) => x && x.en).map((x) => [String(x.en), String(x.id || "")]);
+    const g = (r.glossary || []).filter((x) => x && x.en).map((x) => [String(x.en), String(x.id || "")]);
+    const q = (r.questions || []).map((x) => { const opts = (x && x.options || []).map(String); const a = opts.indexOf(String(x && x.answer)); return x && x.q && opts.length >= 2 && a >= 0 ? [String(x.q), opts, a] : null; }).filter(Boolean);
+    if (s.length < 4 || q.length < 2) return errorView("speak", back, { code: "invalid_json" }, aiStory);
+    storyView({ id: "ai", lvl, title: String(r.title || "Cerita baru"), s, g, q }, true);
+  }
+
+  // ---------- Tes level ----------
+  const LEVELS = ["A1", "A2", "B1", "B2"];
+  function levelTest() {
+    const items = LEVELS.flatMap((l) => L.pick(G.filter((g) => g.lvl === l), 6).map((g) => ({ ...L.pick(grammarItems(g), 1)[0], lvl: l, topic: g.title })));
+    const tally = {};
+    runEx({
+      tab: "guru", title: "Tes level", items, back: guruHome, xpEach: 2,
+      onAnswer: (it, ok) => { const t = tally[it.lvl] || (tally[it.lvl] = { r: 0, n: 0 }); t.n++; if (ok) t.r++; },
+      finishView: () => {
+        const per = {}; LEVELS.forEach((l) => { const t = tally[l] || { r: 0, n: 1 }; per[l] = Math.round((t.r / t.n) * 100); });
+        let est = "Pra-A1"; for (const l of LEVELS) { if (per[l] >= 70) est = l; else break; }
+        const tests = L.state.tests || (L.state.tests = []), prev = tests[0];
+        tests.unshift({ d: L.today(), est, per }); if (tests.length > 12) tests.length = 12;
+        L.addXp(20);
+        const nextL = LEVELS[LEVELS.indexOf(est) + 1];
+        show("guru", `
+          <section class="result">
+            <p class="muted">Perkiraan levelmu</p>
+            <p class="result-score pass">${esc(est)}</p>
+            <p class="lead">${est === "Pra-A1" ? "Masih awal — tidak apa-apa! Fokus ke pelajaran A1 berurutan." : nextL ? `Kamu sudah menguasai ${est}. Fokus berikutnya: pelajaran ${nextL}.` : "Luar biasa — grammar sampai B2 sudah kuat. Perbanyak bicara & mendengar untuk menuju fasih."}${prev ? ` Tes sebelumnya (${esc(prev.d)}): ${esc(prev.est)}.` : ""}</p>
+          </section>
+          <div class="test-bars">${LEVELS.map((l) => `<div class="skill"><div class="skill-top"><span><span class="lvl">${l}</span></span><b>${per[l]}%</b></div><div class="bar thick"><i style="width:${per[l]}%"></i></div></div>`).join("")}</div>
+          <p class="muted center">Batas lulus per level 70%. Ulangi tes sebulan sekali untuk melihat kemajuanmu.</p>
+          <div class="btn-row center"><a class="btn primary" href="#guru">Kembali ke Guru</a></div>`);
+      }
+    });
   }
 
   // ---------- Kosakata ----------
