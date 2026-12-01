@@ -4,6 +4,8 @@
 
 *Dari diam jadi fasih.* Dibuat oleh **mhmdfbyanto**.
 
+🌐 **Website:** https://riwayatsunyi12.github.io/dari-sunyi/ · 🤖 Versi lengkap (Guru AI, suara Claude, sinkron akun) dibuka lewat Claude.
+
 Aplikasi belajar bahasa Inggris **dari nol sampai C1** untuk orang dewasa Indonesia, dengan guru AI pribadi.
 Logo: gelembung percakapan berisi satu titik (sunyi) yang tumbuh menjadi gelombang suara. File di `brand/`.
 
