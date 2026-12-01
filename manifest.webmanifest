@@ -1,11 +1,11 @@
 {
-  "name": "Belajar Inggris",
-  "short_name": "Belajar Inggris",
-  "description": "Belajar bahasa Inggris dari nol",
+  "name": "Lancar English",
+  "short_name": "Lancar",
+  "description": "Belajar bahasa Inggris dari nol: grammar, pelafalan, bicara, kosakata",
   "lang": "id",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f5f7fb",
-  "theme_color": "#2f6fed",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "background_color": "#ffffff",
+  "theme_color": "#2340e6",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

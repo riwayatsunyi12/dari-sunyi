@@ -1,6 +1,6 @@
 // Service worker: simpan file aplikasi agar bisa dipakai offline.
-const CACHE = "belajar-inggris-v2";
-const FILES = ["./", "index.html", "style.css", "data.js", "app.js", "icon.svg", "manifest.webmanifest"];
+const CACHE = "lancar-v3";
+const FILES = ["./", "index.html", "css/app.css", "js/core.js", "js/app.js", "js/content/grammar.js", "js/content/pronunciation.js", "js/content/speaking.js", "js/content/vocab.js", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
