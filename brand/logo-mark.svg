@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 96 352 336" role="img" aria-label="Dari Sunyi">
+  <path fill="#ffe45c" d="M160 112h192a64 64 0 0 1 64 64v108a64 64 0 0 1-64 64H226l-86 62 12-62h8a64 64 0 0 1-64-64V176a64 64 0 0 1 64-64z"/>
+  <circle cx="170" cy="230" r="15" fill="#14161b"/>
+  <rect x="207" y="202" width="30" height="56" rx="15" fill="#14161b"/>
+  <rect x="263" y="178" width="30" height="104" rx="15" fill="#14161b"/>
+  <rect x="319" y="154" width="30" height="152" rx="15" fill="#14161b"/>
+</svg>

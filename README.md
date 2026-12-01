@@ -1,6 +1,10 @@
 # Dari Sunyi
 
+![Dari Sunyi](brand/logo-wordmark.png)
+
 *Dari diam jadi fasih.* Dibuat oleh **mhmdfbyanto**.
+
+Logo: gelembung percakapan berisi satu titik (sunyi) yang tumbuh menjadi gelombang suara — dari diam menjadi bicara. File di `brand/`.
 
 Aplikasi belajar bahasa Inggris **dari nol untuk orang dewasa**, dengan penjelasan dalam bahasa Indonesia.
 

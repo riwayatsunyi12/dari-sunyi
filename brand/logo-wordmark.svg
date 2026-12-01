@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-label="Dari Sunyi — dari diam jadi fasih">
+  <rect width="1200" height="400" fill="#2340e6"/>
+  <g transform="translate(70 70) scale(0.5)">
+    <path fill="#ffe45c" d="M160 112h192a64 64 0 0 1 64 64v108a64 64 0 0 1-64 64H226l-86 62 12-62h8a64 64 0 0 1-64-64V176a64 64 0 0 1 64-64z"/>
+    <circle cx="170" cy="230" r="15" fill="#14161b"/>
+    <rect x="207" y="202" width="30" height="56" rx="15" fill="#14161b"/>
+    <rect x="263" y="178" width="30" height="104" rx="15" fill="#14161b"/>
+    <rect x="319" y="154" width="30" height="152" rx="15" fill="#14161b"/>
+  </g>
+  <text x="330" y="210" font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="800" font-size="118" letter-spacing="-3" fill="#ffffff">Dari Sunyi</text>
+  <text x="334" y="272" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="36" fill="#c4cdff">dari diam jadi fasih · by mhmdfbyanto</text>
+</svg>
